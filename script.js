@@ -1,228 +1,542 @@
-const treeEl = document.querySelector('#tree');
 const searchEl = document.querySelector('#search');
 const messageEl = document.querySelector('#message');
+const viewportEl = document.querySelector('#tree');
 const zoomLevelEl = document.querySelector('#zoomLevel');
-const treeStage = document.createElement('div');
-treeStage.className = 'tree-stage';
-const treeContent = document.createElement('div');
-treeContent.className = 'tree-content';
-treeStage.append(treeContent);
-let zoom = 1;
-let userZoomed = false;
-const clampZoom = value => Math.max(0.05, Math.min(2.5, value));
-// Anchor a point in viewport coordinates while the scrollable stage changes size.
-function applyZoom(value, clientX, clientY) {
-  const oldZoom = zoom;
-  const oldRect = treeContent.getBoundingClientRect();
-  const viewport = treeEl.getBoundingClientRect();
-  const focalX = clientX ?? (viewport.left + viewport.width / 2);
-  const focalY = clientY ?? (viewport.top + viewport.height / 2);
-  zoom = clampZoom(value);
-  const ratio = zoom / oldZoom;
-  const width = treeContent.offsetWidth;
-  const height = treeContent.offsetHeight;
-  treeContent.style.transform = `scale(${zoom})`;
-  treeStage.style.width = `${width * zoom}px`;
-  treeStage.style.height = `${height * zoom}px`;
-  // Account for the stage's auto margins as well as the change in scale.
-  const newRect = treeContent.getBoundingClientRect();
-  treeEl.scrollLeft += newRect.left + (focalX - oldRect.left) * ratio - focalX;
-  treeEl.scrollTop += newRect.top + (focalY - oldRect.top) * ratio - focalY;
-  zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
-}
-function fitTree() {
-  const style = getComputedStyle(treeEl);
-  const available = treeEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-  const natural = treeContent.offsetWidth;
-  if (natural > 0 && available > 0) applyZoom(Math.min(1, available / natural));
-  userZoomed = false;
-  treeEl.scrollLeft = 0;
-  treeEl.scrollTop = 0;
-}
-function adjustZoom(factor) {
-  userZoomed = true;
-  applyZoom(zoom * factor);
-}
-document.querySelector('#zoomIn').addEventListener('click', () => adjustZoom(1.2));
-document.querySelector('#zoomOut').addEventListener('click', () => adjustZoom(1 / 1.2));
-document.querySelector('#fitTree').addEventListener('click', fitTree);
-treeEl.addEventListener('wheel', event => {
-  if (!treeContent.contains(event.target)) return;
-  event.preventDefault();
-  userZoomed = true;
-  // Normalize wheel delta modes (pixels, lines, pages).
-  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? treeEl.clientHeight : 1);
-  applyZoom(zoom * Math.exp(-delta * 0.0015), event.clientX, event.clientY);
-}, { passive: false });
-let lastDist = null;
-let lastMid = null;
-let lastDrag = null;
-function touchInfo(touches) {
-  const [a, b] = touches;
-  return {
-    dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
-    x: (a.clientX + b.clientX) / 2,
-    y: (a.clientY + b.clientY) / 2
-  };
-}
-treeEl.addEventListener('touchstart', event => {
-  if (event.touches.length === 2) {
-    const info = touchInfo(event.touches);
-    lastDist = info.dist;
-    lastMid = { x: info.x, y: info.y };
-    lastDrag = null;
-  } else if (event.touches.length === 1) {
-    lastDrag = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-  }
-}, { passive: false });
-treeEl.addEventListener('touchmove', event => {
-  if (event.touches.length === 2) {
-    event.preventDefault();
-    const info = touchInfo(event.touches);
-    if (lastDist !== null && lastDist > 0 && lastMid) {
-      userZoomed = true;
-      // Zoom around the previous midpoint, then pan to the new midpoint.
-      applyZoom(zoom * info.dist / lastDist, lastMid.x, lastMid.y);
-      treeEl.scrollLeft -= info.x - lastMid.x;
-      treeEl.scrollTop -= info.y - lastMid.y;
-    }
-    lastDist = info.dist;
-    lastMid = { x: info.x, y: info.y };
-    lastDrag = null;
-  } else if (event.touches.length === 1 && lastDrag) {
-    // touch-action:none disables native scrolling, so allow one-finger panning.
-    event.preventDefault();
-    const touch = event.touches[0];
-    treeEl.scrollLeft -= touch.clientX - lastDrag.x;
-    treeEl.scrollTop -= touch.clientY - lastDrag.y;
-    lastDrag = { x: touch.clientX, y: touch.clientY };
-  }
-}, { passive: false });
-treeEl.addEventListener('touchend', event => {
-  if (event.touches.length < 2) {
-    lastDist = null;
-    lastMid = null;
-  }
-  lastDrag = event.touches.length === 1
-    ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-    : null;
-}, { passive: true });
-treeEl.addEventListener('touchcancel', () => {
-  lastDist = null;
-  lastMid = null;
-  lastDrag = null;
-}, { passive: true });
-let lastTapTime = 0;
-let lastTapX = 0;
-let lastTapY = 0;
-let gestureMoved = false;
-treeEl.addEventListener('touchstart', event => {
-  if (event.touches.length > 1) {
-    lastTapTime = 0;
-    gestureMoved = true;
-  } else {
-    gestureMoved = false;
-  }
-}, { passive: true });
-treeEl.addEventListener('touchmove', () => { gestureMoved = true; }, { passive: true });
-treeEl.addEventListener('touchend', event => {
-    if (event.changedTouches.length !== 1 || event.touches.length || gestureMoved) return;
-  const touch = event.changedTouches[0];
-  const now = Date.now();
-  if (now - lastTapTime < 320 && Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY) < 35) {
-    event.preventDefault();
-    event.stopPropagation();
-    lastTapTime = 0;
-    fitTree();
-  } else {
-    lastTapTime = now;
-    lastTapX = touch.clientX;
-    lastTapY = touch.clientY;
-  }
-}, { passive: false });
-window.addEventListener('resize', () => {
-  if (window.innerWidth <= 720 || !userZoomed) fitTree();
-  else applyZoom(zoom);
-});
+const zoomInEl = document.querySelector('#zoomIn');
+const zoomOutEl = document.querySelector('#zoomOut');
+const fitEl = document.querySelector('#fitTree');
+
+const worldEl = document.createElement('div');
+worldEl.className = 'tree-world';
+
+const MIN_ZOOM = 0.01;
+const MAX_ZOOM = 1.8;
+const CARD_WIDTH = 184;
+const CARD_HEIGHT = 120;
+const SIBLING_GAP = 36;
+const LEVEL_GAP = 64;
+const CHART_PADDING = 40;
+
 let family = null;
-const collapsed = new Set();
+let chartSize = { width: 0, height: 0 };
+let zoom = 1;
+let offset = { x: 0, y: 0 };
+let cameraChanged = false;
+let collapsed = new Set();
+const pointers = new Map();
+let gestureStart = null;
+let pointerMoved = false;
+let suppressClick = false;
 
 function allPeople(person) {
   return [person, ...(person.children || []).flatMap(allPeople)];
 }
+
 function initials(name) {
-  return name.trim().split(/\s+/).slice(0, 2).map(s => s[0].toUpperCase()).join('');
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0]?.toUpperCase() || '')
+    .join('');
 }
-function createBranch(person, path, query) {
-  const li = document.createElement('li');
-  const children = Array.isArray(person.children) ? person.children : [];
+
+function visibleChildren(person, path, query) {
+  if (query || !collapsed.has(path)) return person.children || [];
+  return [];
+}
+
+function measureTree(person, path, query) {
+  const children = visibleChildren(person, path, query);
+  const childNodes = children.map((child, index) =>
+    measureTree(child, `${path}-${index}`, query)
+  );
+  const childrenWidth = childNodes.length
+    ? childNodes.reduce((sum, child) => sum + child.width, 0) +
+      SIBLING_GAP * (childNodes.length - 1)
+    : 0;
+
+  return {
+    person,
+    path,
+    children: childNodes,
+    width: Math.max(CARD_WIDTH, childrenWidth),
+  };
+}
+
+function positionTree(node, x, y, positions) {
+  const centerX = x + node.width / 2;
+  positions.push({ ...node, x: centerX - CARD_WIDTH / 2, y });
+
+  if (!node.children.length) return;
+
+  const childrenWidth =
+    node.children.reduce((sum, child) => sum + child.width, 0) +
+    SIBLING_GAP * (node.children.length - 1);
+  let childX = centerX - childrenWidth / 2;
+
+  node.children.forEach(child => {
+    positionTree(child, childX, y + CARD_HEIGHT + LEVEL_GAP, positions);
+    childX += child.width + SIBLING_GAP;
+  });
+}
+
+function svgElement(name, attributes = {}) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+  Object.entries(attributes).forEach(([key, value]) =>
+    element.setAttribute(key, String(value))
+  );
+  return element;
+}
+
+function personCard(node, query) {
+  const hasChildren = (node.person.children || []).length > 0;
+  const isCollapsed = collapsed.has(node.path) && !query;
+  const matches = node.person.name.toLowerCase().includes(query);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'person';
-  const matches = person.name.toLowerCase().includes(query);
+  button.style.left = `${node.x}px`;
+  button.style.top = `${node.y}px`;
+  button.dataset.path = node.path;
   if (query) button.classList.add(matches ? 'match' : 'dim');
+  if (isCollapsed) button.classList.add('collapsed');
+
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
-  avatar.textContent = initials(person.name);
+  avatar.textContent = initials(node.person.name);
+
   const name = document.createElement('strong');
-  name.textContent = person.name;
+  name.textContent = node.person.name;
+
   const year = document.createElement('small');
-  year.textContent = person.birthYear ? `Born ${person.birthYear}` : 'Family member';
+  year.textContent = node.person.birthYear
+    ? `Born ${node.person.birthYear}`
+    : 'Family member';
+
   button.append(avatar, name, year);
-  if (children.length) {
+
+  if (hasChildren) {
     const toggle = document.createElement('span');
     toggle.className = 'toggle';
-    const isCollapsed = collapsed.has(path) && !query;
+    toggle.setAttribute('aria-hidden', 'true');
     toggle.textContent = isCollapsed ? '+' : '−';
-    button.setAttribute('aria-expanded', String(!isCollapsed));
-    button.setAttribute('aria-label', `${person.name}: ${isCollapsed ? 'show' : 'hide'} descendants`);
     button.append(toggle);
-    button.addEventListener('click', () => {
-      if (collapsed.has(path)) collapsed.delete(path);
-      else collapsed.add(path);
-      render();
+    button.setAttribute('aria-expanded', String(!isCollapsed));
+    button.setAttribute(
+      'aria-label',
+      `${node.person.name}: ${isCollapsed ? 'show' : 'hide'} descendants`
+    );
+    button.addEventListener('click', event => {
+      if (suppressClick) {
+        event.preventDefault();
+        return;
+      }
+      if (collapsed.has(node.path)) collapsed.delete(node.path);
+      else collapsed.add(node.path);
+      render({ refit: true });
     });
-    if (!isCollapsed) {
-      const ul = document.createElement('ul');
-      children.forEach((child, index) => ul.append(createBranch(child, `${path}-${index}`, query)));
-      li.append(button, ul);
-      return li;
-    }
   } else {
-    button.style.cursor = 'default';
+    button.setAttribute('aria-label', node.person.name);
   }
-  li.append(button);
-  return li;
+
+  return button;
 }
-function render() {
+
+function drawConnections(nodes, svg) {
+  const byPath = new Map(nodes.map(node => [node.path, node]));
+
+  nodes.forEach(node => {
+    if (!node.children.length) return;
+
+    const parentX = node.x + CARD_WIDTH / 2;
+    const parentY = node.y + CARD_HEIGHT;
+    const childNodes = node.children.map(child => byPath.get(child.path));
+    const childY = childNodes[0].y;
+    const midY = parentY + (childY - parentY) / 2;
+    const leftX = childNodes[0].x + CARD_WIDTH / 2;
+    const rightX =
+      childNodes[childNodes.length - 1].x + CARD_WIDTH / 2;
+
+    const path = svgElement('path', {
+      d: [
+        `M ${parentX} ${parentY}`,
+        `L ${parentX} ${midY}`,
+        `M ${leftX} ${midY}`,
+        `L ${rightX} ${midY}`,
+        ...childNodes.map(
+          child =>
+            `M ${child.x + CARD_WIDTH / 2} ${midY} L ${
+              child.x + CARD_WIDTH / 2
+            } ${child.y}`
+        ),
+      ].join(' '),
+    });
+    svg.append(path);
+  });
+}
+
+function updateTransform() {
+  const scaledWidth = chartSize.width * zoom;
+  const scaledHeight = chartSize.height * zoom;
+  offset.x =
+    scaledWidth <= viewportEl.clientWidth
+      ? (viewportEl.clientWidth - scaledWidth) / 2
+      : clamp(offset.x, viewportEl.clientWidth - scaledWidth, 0);
+  offset.y =
+    scaledHeight <= viewportEl.clientHeight
+      ? (viewportEl.clientHeight - scaledHeight) / 2
+      : clamp(offset.y, viewportEl.clientHeight - scaledHeight, 0);
+  worldEl.style.transform = `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`;
+  zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
+  zoomOutEl.disabled = zoom <= MIN_ZOOM + 0.001;
+  zoomInEl.disabled = zoom >= MAX_ZOOM - 0.001;
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function setZoom(nextZoom, focalX = viewportEl.clientWidth / 2, focalY = viewportEl.clientHeight / 2) {
+  const clampedZoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+  const ratio = clampedZoom / zoom;
+  offset = {
+    x: focalX - (focalX - offset.x) * ratio,
+    y: focalY - (focalY - offset.y) * ratio,
+  };
+  zoom = clampedZoom;
+  cameraChanged = true;
+  updateTransform();
+}
+
+function fitChart() {
+  const availableWidth = viewportEl.clientWidth - CHART_PADDING * 2;
+  const availableHeight = viewportEl.clientHeight - CHART_PADDING * 2;
+  if (!chartSize.width || !chartSize.height || availableWidth <= 0 || availableHeight <= 0) {
+    return;
+  }
+
+  zoom = clamp(
+    Math.min(availableWidth / chartSize.width, availableHeight / chartSize.height, 1),
+    MIN_ZOOM,
+    MAX_ZOOM
+  );
+  offset = {
+    x: (viewportEl.clientWidth - chartSize.width * zoom) / 2,
+    y: (viewportEl.clientHeight - chartSize.height * zoom) / 2,
+  };
+  cameraChanged = false;
+  updateTransform();
+}
+
+function frameChart() {
+  if (viewportEl.clientWidth > 720) {
+    fitChart();
+    return;
+  }
+
+  zoom = clamp(0.72, MIN_ZOOM, MAX_ZOOM);
+  offset = {
+    x: (viewportEl.clientWidth - chartSize.width * zoom) / 2,
+    y: (viewportEl.clientHeight - chartSize.height * zoom) / 2,
+  };
+  cameraChanged = false;
+  updateTransform();
+}
+
+function focusChartPoint(worldX, worldY, nextZoom) {
+  zoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+  offset = {
+    x: viewportEl.clientWidth / 2 - worldX * zoom,
+    y: viewportEl.clientHeight / 2 - worldY * zoom,
+  };
+  cameraChanged = true;
+  updateTransform();
+}
+
+function render({ refit = false } = {}) {
   if (!family) return;
+
   const query = searchEl.value.trim().toLowerCase();
-  treeContent.replaceChildren();
-  treeEl.replaceChildren(treeStage);
-  const ul = document.createElement('ul');
-  ul.append(createBranch(family, '0', query));
-  treeContent.append(ul);
-  if (window.innerWidth <= 720 || !userZoomed) fitTree();
-  else applyZoom(zoom);
-  const matches = query ? allPeople(family).filter(p => p.name.toLowerCase().includes(query)).length : 0;
-  messageEl.textContent = query && !matches ? 'No matching family members found.' : '';
+  const root = measureTree(family, '0', query);
+  const positions = [];
+  positionTree(root, 0, 0, positions);
+  const contentWidth = root.width;
+  const contentHeight =
+    Math.max(...positions.map(node => node.y + CARD_HEIGHT)) || CARD_HEIGHT;
+
+  chartSize = {
+    width: contentWidth + CHART_PADDING * 2,
+    height: contentHeight + CHART_PADDING * 2,
+  };
+
+  const svg = svgElement('svg', {
+    class: 'connections',
+    width: contentWidth,
+    height: contentHeight,
+    viewBox: `0 0 ${contentWidth} ${contentHeight}`,
+    'aria-hidden': 'true',
+  });
+  const cardLayer = document.createElement('div');
+  cardLayer.className = 'card-layer';
+
+  worldEl.replaceChildren(svg, cardLayer);
+  worldEl.style.width = `${chartSize.width}px`;
+  worldEl.style.height = `${chartSize.height}px`;
+  svg.style.left = `${CHART_PADDING}px`;
+  svg.style.top = `${CHART_PADDING}px`;
+  cardLayer.style.left = `${CHART_PADDING}px`;
+  cardLayer.style.top = `${CHART_PADDING}px`;
+
+  const shiftedPositions = positions.map(node => ({
+    ...node,
+    x: node.x,
+    y: node.y,
+  }));
+  drawConnections(shiftedPositions, svg);
+  shiftedPositions.forEach(node => cardLayer.append(personCard(node, query)));
+
+  viewportEl.replaceChildren(worldEl);
+  requestAnimationFrame(() => {
+    if (refit || !cameraChanged) frameChart();
+    else updateTransform();
+    if (query) {
+      const match = shiftedPositions.find(node =>
+        node.person.name.toLowerCase().includes(query)
+      );
+      if (match) {
+        focusChartPoint(
+          match.x + CHART_PADDING + CARD_WIDTH / 2,
+          match.y + CHART_PADDING + CARD_HEIGHT / 2,
+          Math.max(zoom, 0.8)
+        );
+      }
+    }
+  });
+
+  const matches = query
+    ? allPeople(family).filter(person =>
+        person.name.toLowerCase().includes(query)
+      ).length
+    : 0;
+  messageEl.textContent =
+    query && !matches ? 'No matching family members found.' : '';
 }
+
+function resetPointerState() {
+  pointers.clear();
+  gestureStart = null;
+  pointerMoved = false;
+  viewportEl.classList.remove('dragging');
+}
+
+function currentGesture() {
+  const points = [...pointers.values()];
+  if (points.length === 1) {
+    return {
+      count: 1,
+      x: points[0].x,
+      y: points[0].y,
+    };
+  }
+  if (points.length >= 2) {
+    return {
+      count: 2,
+      x: (points[0].x + points[1].x) / 2,
+      y: (points[0].y + points[1].y) / 2,
+      distance: Math.hypot(
+        points[1].x - points[0].x,
+        points[1].y - points[0].y
+      ),
+    };
+  }
+  return null;
+}
+
+viewportEl.addEventListener('pointerdown', event => {
+  if (event.button !== 0 && event.pointerType === 'mouse') return;
+  if (!event.target.closest('.person')) {
+    viewportEl.setPointerCapture(event.pointerId);
+  }
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  gestureStart = {
+    gesture: currentGesture(),
+    offset: { ...offset },
+    zoom,
+  };
+  pointerMoved = false;
+  viewportEl.classList.add('dragging');
+});
+
+viewportEl.addEventListener('pointermove', event => {
+  if (!pointers.has(event.pointerId) || !gestureStart) return;
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  const gesture = currentGesture();
+  const start = gestureStart.gesture;
+  if (!gesture || !start) return;
+
+  const movement = Math.hypot(
+    event.clientX - start.x,
+    event.clientY - start.y
+  );
+  if (!pointerMoved && gesture.count === 1 && movement <= 6) return;
+  pointerMoved = true;
+
+  if (viewportEl.hasPointerCapture(event.pointerId) === false) {
+    viewportEl.setPointerCapture(event.pointerId);
+  }
+
+  if (gesture.count === 2 && start.count === 2) {
+    const viewportRect = viewportEl.getBoundingClientRect();
+    const nextZoom = clamp(
+      gestureStart.zoom * (gesture.distance / start.distance),
+      MIN_ZOOM,
+      MAX_ZOOM
+    );
+    const focalX = start.x - viewportRect.left;
+    const focalY = start.y - viewportRect.top;
+    const ratio = nextZoom / gestureStart.zoom;
+    zoom = nextZoom;
+    offset = {
+      x:
+        gesture.x -
+        viewportRect.left -
+        (focalX - gestureStart.offset.x) * ratio,
+      y:
+        gesture.y -
+        viewportRect.top -
+        (focalY - gestureStart.offset.y) * ratio,
+    };
+  } else if (gesture.count === 1 && start.count === 1) {
+    offset = {
+      x: gestureStart.offset.x + gesture.x - start.x,
+      y: gestureStart.offset.y + gesture.y - start.y,
+    };
+  }
+
+  cameraChanged = true;
+  updateTransform();
+});
+
+function finishPointer(event) {
+  if (!pointers.has(event.pointerId)) return;
+  pointers.delete(event.pointerId);
+  suppressClick = pointerMoved;
+  window.setTimeout(() => {
+    suppressClick = false;
+  }, 0);
+  if (pointers.size) {
+    gestureStart = {
+      gesture: currentGesture(),
+      offset: { ...offset },
+      zoom,
+    };
+  } else {
+    resetPointerState();
+  }
+}
+
+viewportEl.addEventListener('pointerup', finishPointer);
+viewportEl.addEventListener('pointercancel', finishPointer);
+
+viewportEl.addEventListener(
+  'wheel',
+  event => {
+    event.preventDefault();
+    const rect = viewportEl.getBoundingClientRect();
+    const delta =
+      event.deltaY *
+      (event.deltaMode === 1
+        ? 16
+        : event.deltaMode === 2
+          ? viewportEl.clientHeight
+          : 1);
+    setZoom(
+      zoom * Math.exp(-delta * 0.0015),
+      event.clientX - rect.left,
+      event.clientY - rect.top
+    );
+  },
+  { passive: false }
+);
+
+viewportEl.addEventListener('keydown', event => {
+  const panStep = event.shiftKey ? 80 : 36;
+  const actions = {
+    ArrowLeft: () => (offset.x += panStep),
+    ArrowRight: () => (offset.x -= panStep),
+    ArrowUp: () => (offset.y += panStep),
+    ArrowDown: () => (offset.y -= panStep),
+    '+': () => setZoom(zoom * 1.2),
+    '=': () => setZoom(zoom * 1.2),
+    '-': () => setZoom(zoom / 1.2),
+    '0': fitChart,
+  };
+  if (!actions[event.key]) return;
+  event.preventDefault();
+  actions[event.key]();
+  cameraChanged = true;
+  updateTransform();
+});
+
+viewportEl.addEventListener('dblclick', event => {
+  if (!event.target.closest('.person')) fitChart();
+});
+
+zoomInEl.addEventListener('click', () => setZoom(zoom * 1.2));
+zoomOutEl.addEventListener('click', () => setZoom(zoom / 1.2));
+fitEl.addEventListener('click', fitChart);
+
 function collectPaths(person, path = '0') {
-  return (person.children || []).length ? [path, ...person.children.flatMap((child, i) => collectPaths(child, `${path}-${i}`))] : [];
+  return (person.children || []).length
+    ? [
+        path,
+        ...person.children.flatMap((child, index) =>
+          collectPaths(child, `${path}-${index}`)
+        ),
+      ]
+    : [];
 }
-document.querySelector('#expandAll').addEventListener('click', () => { collapsed.clear(); render(); });
-document.querySelector('#collapseAll').addEventListener('click', () => { if (!family) return; collectPaths(family).forEach(path => collapsed.add(path)); render(); });
-searchEl.addEventListener('input', render);
+
+document.querySelector('#expandAll').addEventListener('click', () => {
+  collapsed.clear();
+  render({ refit: true });
+});
+
+document.querySelector('#collapseAll').addEventListener('click', () => {
+  if (!family) return;
+  collectPaths(family).forEach(path => collapsed.add(path));
+  render({ refit: true });
+});
+
+searchEl.addEventListener('input', () => render({ refit: true }));
+
+const resizeObserver = new ResizeObserver(() => {
+  if (!cameraChanged) frameChart();
+});
+resizeObserver.observe(viewportEl);
+
 fetch('family.json')
-  .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
   .then(data => {
-    if (!data || typeof data.name !== 'string' || !Array.isArray(data.children)) throw new Error('Invalid family.json format');
+    if (
+      !data ||
+      typeof data.name !== 'string' ||
+      !Array.isArray(data.children)
+    ) {
+      throw new Error('Invalid family.json format');
+    }
     family = data;
     const total = allPeople(family).length;
-    document.querySelector('#count').textContent = `${total} family members · ${Math.max(0, total - 1)} connections`;
-    render();
+    document.querySelector('#count').textContent =
+      `${total} family members · ${Math.max(0, total - 1)} connections`;
+    render({ refit: true });
   })
   .catch(error => {
-    treeEl.textContent = 'Could not load family.json. Start a local web server and check the JSON format.';
+    viewportEl.textContent =
+      'Could not load family.json. Start a local web server and check the JSON format.';
     messageEl.textContent = error.message;
   });

@@ -10,11 +10,37 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-icon">🌳</span><div><strong>Our Family Tree</strong><small>Roots, stories & connections</small></div></div>
-    <div class="actions"><label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member"></label><button id="expandAll" type="button">Expand all</button><button id="collapseAll" type="button">Collapse all</button></div>
+    <div class="actions">
+      <label class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+        <input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member">
+      </label>
+      <button id="expandAll" type="button">Expand all</button>
+      <button id="collapseAll" type="button">Collapse all</button>
+    </div>
   </header>
   <main>
     <section class="intro"><div class="eyebrow">FAMILY CONNECTIONS</div><h1>Every branch tells a story.</h1><p>Explore generations, discover connections, and keep your family history close.</p><div id="count" class="count"></div></section>
-    <section class="tree-panel" aria-label="Family tree"><div class="panel-heading"><h2>Family members</h2><div class="tree-tools"><span>Pinch to zoom · Double-tap to fit</span><div class="zoom-controls" role="group" aria-label="Tree zoom"><button id="zoomOut" type="button" aria-label="Zoom out">−</button><output id="zoomLevel" aria-live="polite">100%</output><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="fitTree" type="button">Fit</button></div></div></div><div id="tree" class="tree" aria-live="polite"><p>Loading family...</p></div></section>
+    <section class="tree-panel" aria-label="Family tree">
+      <div class="panel-heading">
+        <div class="panel-title">
+          <h2>Family members</h2>
+          <span>Click a card to hide or reveal its branch</span>
+        </div>
+        <div class="tree-tools">
+          <span class="interaction-hint">Drag to move · Scroll or pinch to zoom</span>
+          <div class="zoom-controls" role="group" aria-label="Tree zoom controls">
+            <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            <output id="zoomLevel" aria-live="polite">100%</output>
+            <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+            <button id="fitTree" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)">Fit</button>
+          </div>
+        </div>
+      </div>
+      <div id="tree" class="tree" tabindex="0" aria-label="Interactive family tree. Drag to pan, use the mouse wheel or pinch to zoom, and press 0 to fit.">
+        <p>Loading family...</p>
+      </div>
+    </section>
     <p id="message" class="message" role="status"></p>
   </main>
   <footer>Made with ♥ for family.</footer>
