@@ -11,3 +11,8 @@
 .tree-stage{position:relative;margin:0 auto;min-width:0}
 .tree-content{width:max-content;transform-origin:top left}
 @media(max-width:720px){main{padding:0 12px}.tree{padding:20px 10px 30px}.panel-heading .tree-tools{width:100%;justify-content:space-between;gap:10px}.zoom-controls button{min-width:40px;min-height:40px}}
+
+.tree { overflow-anchor: none; scroll-behavior: auto; }
+
+/* Keep pinch gestures inside the tree rather than zooming the webpage. */
+.tree { touch-action: none; }
