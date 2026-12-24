@@ -10,13 +10,24 @@ treeStage.append(treeContent);
 let zoom = 1;
 let userZoomed = false;
 const clampZoom = value => Math.max(0.05, Math.min(2.5, value));
-function applyZoom(value) {
+// Anchor a point in viewport coordinates while the scrollable stage changes size.
+function applyZoom(value, clientX, clientY) {
+  const oldZoom = zoom;
+  const oldRect = treeContent.getBoundingClientRect();
+  const viewport = treeEl.getBoundingClientRect();
+  const focalX = clientX ?? (viewport.left + viewport.width / 2);
+  const focalY = clientY ?? (viewport.top + viewport.height / 2);
   zoom = clampZoom(value);
+  const ratio = zoom / oldZoom;
   const width = treeContent.offsetWidth;
   const height = treeContent.offsetHeight;
   treeContent.style.transform = `scale(${zoom})`;
   treeStage.style.width = `${width * zoom}px`;
   treeStage.style.height = `${height * zoom}px`;
+  // Account for the stage's auto margins as well as the change in scale.
+  const newRect = treeContent.getBoundingClientRect();
+  treeEl.scrollLeft += newRect.left + (focalX - oldRect.left) * ratio - focalX;
+  treeEl.scrollTop += newRect.top + (focalY - oldRect.top) * ratio - focalY;
   zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
 }
 function fitTree() {
@@ -26,6 +37,7 @@ function fitTree() {
   if (natural > 0 && available > 0) applyZoom(Math.min(1, available / natural));
   userZoomed = false;
   treeEl.scrollLeft = 0;
+  treeEl.scrollTop = 0;
 }
 function adjustZoom(factor) {
   userZoomed = true;
@@ -34,22 +46,72 @@ function adjustZoom(factor) {
 document.querySelector('#zoomIn').addEventListener('click', () => adjustZoom(1.2));
 document.querySelector('#zoomOut').addEventListener('click', () => adjustZoom(1 / 1.2));
 document.querySelector('#fitTree').addEventListener('click', fitTree);
-let pinchStartDistance = 0;
-let pinchStartZoom = 1;
+treeEl.addEventListener('wheel', event => {
+  if (!treeContent.contains(event.target)) return;
+  event.preventDefault();
+  userZoomed = true;
+  // Normalize wheel delta modes (pixels, lines, pages).
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? treeEl.clientHeight : 1);
+  applyZoom(zoom * Math.exp(-delta * 0.0015), event.clientX, event.clientY);
+}, { passive: false });
+let lastDist = null;
+let lastMid = null;
+let lastDrag = null;
+function touchInfo(touches) {
+  const [a, b] = touches;
+  return {
+    dist: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2
+  };
+}
 treeEl.addEventListener('touchstart', event => {
   if (event.touches.length === 2) {
-    pinchStartDistance = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
-    pinchStartZoom = zoom;
-  }
-}, { passive: true });
-treeEl.addEventListener('touchmove', event => {
-  if (event.touches.length === 2 && pinchStartDistance > 0) {
-    event.preventDefault();
-    const distance = Math.hypot(event.touches[0].clientX - event.touches[1].clientX, event.touches[0].clientY - event.touches[1].clientY);
-    userZoomed = true;
-    applyZoom(pinchStartZoom * distance / pinchStartDistance);
+    const info = touchInfo(event.touches);
+    lastDist = info.dist;
+    lastMid = { x: info.x, y: info.y };
+    lastDrag = null;
+  } else if (event.touches.length === 1) {
+    lastDrag = { x: event.touches[0].clientX, y: event.touches[0].clientY };
   }
 }, { passive: false });
+treeEl.addEventListener('touchmove', event => {
+  if (event.touches.length === 2) {
+    event.preventDefault();
+    const info = touchInfo(event.touches);
+    if (lastDist !== null && lastDist > 0 && lastMid) {
+      userZoomed = true;
+      // Zoom around the previous midpoint, then pan to the new midpoint.
+      applyZoom(zoom * info.dist / lastDist, lastMid.x, lastMid.y);
+      treeEl.scrollLeft -= info.x - lastMid.x;
+      treeEl.scrollTop -= info.y - lastMid.y;
+    }
+    lastDist = info.dist;
+    lastMid = { x: info.x, y: info.y };
+    lastDrag = null;
+  } else if (event.touches.length === 1 && lastDrag) {
+    // touch-action:none disables native scrolling, so allow one-finger panning.
+    event.preventDefault();
+    const touch = event.touches[0];
+    treeEl.scrollLeft -= touch.clientX - lastDrag.x;
+    treeEl.scrollTop -= touch.clientY - lastDrag.y;
+    lastDrag = { x: touch.clientX, y: touch.clientY };
+  }
+}, { passive: false });
+treeEl.addEventListener('touchend', event => {
+  if (event.touches.length < 2) {
+    lastDist = null;
+    lastMid = null;
+  }
+  lastDrag = event.touches.length === 1
+    ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+    : null;
+}, { passive: true });
+treeEl.addEventListener('touchcancel', () => {
+  lastDist = null;
+  lastMid = null;
+  lastDrag = null;
+}, { passive: true });
 let lastTapTime = 0;
 let lastTapX = 0;
 let lastTapY = 0;
@@ -64,8 +126,7 @@ treeEl.addEventListener('touchstart', event => {
 }, { passive: true });
 treeEl.addEventListener('touchmove', () => { gestureMoved = true; }, { passive: true });
 treeEl.addEventListener('touchend', event => {
-  if (event.touches.length < 2) pinchStartDistance = 0;
-  if (event.changedTouches.length !== 1 || event.touches.length || gestureMoved) return;
+    if (event.changedTouches.length !== 1 || event.touches.length || gestureMoved) return;
   const touch = event.changedTouches[0];
   const now = Date.now();
   if (now - lastTapTime < 320 && Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY) < 35) {
