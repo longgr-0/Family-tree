@@ -1,0 +1,29 @@
+{
+  "name": "Robert Johnson",
+  "birthYear": 1945,
+  "children": [
+    {
+      "name": "Michael Johnson",
+      "birthYear": 1970,
+      "children": [
+        { "name": "Emma Johnson", "birthYear": 1998, "children": [] },
+        { "name": "Noah Johnson", "birthYear": 2001, "children": [] }
+      ]
+    },
+    {
+      "name": "Sarah Miller",
+      "birthYear": 1973,
+      "children": [
+        { "name": "Olivia Miller", "birthYear": 2000, "children": [] },
+        { "name": "Liam Miller", "birthYear": 2003, "children": [] }
+      ]
+    },
+    {
+      "name": "David Johnson",
+      "birthYear": 1978,
+      "children": [
+        { "name": "Sophia Johnson", "birthYear": 2005, "children": [] }
+      ]
+    }
+  ]
+}
