@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Cây Gia Phả"
+  },
+  "topbar": {
+    "brandTitle": "Cây Gia Phả",
+    "brandSubtitle": "Cội nguồn, câu chuyện & gắn kết",
+    "searchPlaceholder": "Tìm thành viên gia đình...",
+    "searchAria": "Tìm thành viên gia đình",
+    "expandAll": "Mở rộng tất cả",
+    "collapseAll": "Thu gọn tất cả",
+    "languageAria": "Đổi ngôn ngữ"
+  },
+  "intro": {
+    "eyebrow": "KẾT NỐI GIA ĐÌNH",
+    "heading": "Mỗi nhánh cây là một câu chuyện.",
+    "description": "Khám phá các thế hệ, tìm hiểu mối liên hệ và gìn giữ lịch sử gia đình.",
+    "count": "{total} thành viên · {connections} kết nối"
+  },
+  "panel": {
+    "ariaLabel": "Cây gia phả",
+    "title": "Thành viên gia đình",
+    "subtitle": "Nhấn vào thẻ để ẩn hoặc hiện nhánh con",
+    "hint": "Kéo để di chuyển · Cuộn hoặc chụm để thu phóng",
+    "zoomGroupAria": "Điều khiển thu phóng cây gia phả",
+    "zoomOutAria": "Thu nhỏ",
+    "zoomInAria": "Phóng to",
+    "fit": "Vừa khung",
+    "fitAria": "Căn vừa cây gia phả vào khung hình",
+    "fitTitle": "Căn vừa cây gia phả vào khung hình (0)",
+    "treeAria": "Cây gia phả tương tác. Kéo để di chuyển, dùng con lăn chuột hoặc chụm hai ngón để thu phóng, và nhấn phím 0 để căn vừa.",
+    "loading": "Đang tải gia phả..."
+  },
+  "person": {
+    "male": "Nam",
+    "female": "Nữ",
+    "born": "Sinh {date}",
+    "died": "Mất {date}",
+    "lifespan": "{birth} – {death}",
+    "fallbackRole": "Thành viên gia đình",
+    "ariaToggleShow": "{name}, {details}: hiện thế hệ sau",
+    "ariaToggleHide": "{name}, {details}: ẩn thế hệ sau",
+    "ariaLeaf": "{name}, {details}"
+  },
+  "status": {
+    "noMatch": "Không tìm thấy thành viên phù hợp.",
+    "loadError": "Không thể tải family.json. Hãy chạy máy chủ web cục bộ và kiểm tra định dạng JSON.",
+    "invalidFormat": "Định dạng family.json không hợp lệ"
+  },
+  "footer": {
+    "text": "Được tạo với ♥ dành cho gia đình."
+  }
+}

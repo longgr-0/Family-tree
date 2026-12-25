@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "title": "Our Family Tree"
+  },
+  "topbar": {
+    "brandTitle": "Our Family Tree",
+    "brandSubtitle": "Roots, stories & connections",
+    "searchPlaceholder": "Find a family member...",
+    "searchAria": "Find a family member",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "languageAria": "Change language"
+  },
+  "intro": {
+    "eyebrow": "FAMILY CONNECTIONS",
+    "heading": "Every branch tells a story.",
+    "description": "Explore generations, discover connections, and keep your family history close.",
+    "count": "{total} family members · {connections} connections"
+  },
+  "panel": {
+    "ariaLabel": "Family tree",
+    "title": "Family members",
+    "subtitle": "Click a card to hide or reveal its branch",
+    "hint": "Drag to move · Scroll or pinch to zoom",
+    "zoomGroupAria": "Tree zoom controls",
+    "zoomOutAria": "Zoom out",
+    "zoomInAria": "Zoom in",
+    "fit": "Fit",
+    "fitAria": "Fit tree to view",
+    "fitTitle": "Fit tree to view (0)",
+    "treeAria": "Interactive family tree. Drag to pan, use the mouse wheel or pinch to zoom, and press 0 to fit.",
+    "loading": "Loading family..."
+  },
+  "person": {
+    "male": "Male",
+    "female": "Female",
+    "born": "Born {date}",
+    "died": "Died {date}",
+    "lifespan": "{birth} – {death}",
+    "fallbackRole": "Family member",
+    "ariaToggleShow": "{name}, {details}: show descendants",
+    "ariaToggleHide": "{name}, {details}: hide descendants",
+    "ariaLeaf": "{name}, {details}"
+  },
+  "status": {
+    "noMatch": "No matching family members found.",
+    "loadError": "Could not load family.json. Start a local web server and check the JSON format.",
+    "invalidFormat": "Invalid family.json format"
+  },
+  "footer": {
+    "text": "Made with ♥ for family."
+  }
+}
