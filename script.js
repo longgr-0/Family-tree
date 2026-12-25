@@ -53,12 +53,7 @@ function allPeople(person) {
 }
 
 function initials(name) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase() || '')
-    .join('');
+  return name.trim().split(/\s+/).pop();
 }
 
 function visibleChildren(person, path, query) {
@@ -104,29 +99,9 @@ function positionTree(node, x, y, positions) {
 function formatDate(value) {
   if (!value) return '';
   const text = String(value).trim();
-  const locale = getLanguage();
-  const fullDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (fullDate) {
-    const [, year, month, day] = fullDate;
-    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-    return new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      timeZone: 'UTC',
-    }).format(date);
-  }
-  const yearMonth = /^(\d{4})-(\d{2})$/.exec(text);
-  if (yearMonth) {
-    const [, year, month] = yearMonth;
-    const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
-    return new Intl.DateTimeFormat(locale, {
-      year: 'numeric',
-      month: 'short',
-      timeZone: 'UTC',
-    }).format(date);
-  }
-  return text;
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(text);
+  if (!m) return text;
+  return [m[3], m[2], m[1]].filter(Boolean).join('/');
 }
 
 function formatGender(value) {

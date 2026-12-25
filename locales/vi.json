@@ -13,7 +13,7 @@
     "viewList": "Dạng danh sách",
     "viewTree": "Dạng cây",
     "close": "Đóng",
-    "children": "Con cái"
+    "children": "Mở rộng"
   },
   "intro": {
     "eyebrow": "KẾT NỐI GIA ĐÌNH",
@@ -49,6 +49,6 @@
     "invalidFormat": "Định dạng family.json không hợp lệ"
   },
   "footer": {
-    "text": "Được tạo với ♥ dành cho gia đình."
+    "text": ""
   }
 }

@@ -13,7 +13,7 @@
     "viewList": "List view",
     "viewTree": "Tree view",
     "close": "Close",
-    "children": "Children"
+    "children": "Expand"
   },
   "intro": {
     "eyebrow": "FAMILY CONNECTIONS",
@@ -49,6 +49,6 @@
     "invalidFormat": "Invalid family.json format"
   },
   "footer": {
-    "text": "Made with ♥ for family."
+    "text": ""
   }
 }
