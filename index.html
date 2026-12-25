@@ -46,6 +46,14 @@
     <p id="message" class="message" role="status"></p>
   </main>
   <dialog id="sheet" class="sheet"><div id="sheetBody"></div><div class="sheet-actions"><button id="sheetToggle" type="button"></button><button id="sheetClose" type="button" data-i18n="topbar.close">Close</button></div></dialog>
+  <dialog id="unlockDialog" class="sheet" aria-labelledby="unlockTitle">
+    <form id="unlockForm" class="unlock-form">
+      <h2 id="unlockTitle" data-i18n="unlock.title">Enter family passphrase</h2>
+      <input id="passphrase" type="password" autocomplete="current-password" required placeholder="Passphrase" aria-label="Passphrase" data-i18n-placeholder="unlock.placeholder" data-i18n-aria-label="unlock.placeholder">
+      <p id="unlockError" class="unlock-error" role="alert"></p>
+      <div class="sheet-actions"><button id="unlockSubmit" type="submit" data-i18n="unlock.submit">Unlock</button></div>
+    </form>
+  </dialog>
   <footer data-i18n="footer.text">Made with ♥ for family.</footer>
 </body>
 </html>

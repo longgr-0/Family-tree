@@ -1,3 +1,4 @@
+import { decryptJson } from './crypto.js';
 import {
   getLanguage,
   initI18n,
@@ -703,41 +704,120 @@ onLanguageChange(() => {
   }
 });
 
+const PASS_KEY = 'family-tree-pass';
+
+function readHashPass() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const pass = params.get('pass');
+  if (!pass) return null;
+  params.delete('pass');
+  const rest = params.toString();
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname + window.location.search + (rest ? `#${rest}` : '')
+  );
+  return pass;
+}
+
+function validateFamily(data) {
+  if (!data || typeof data.name !== 'string' || !Array.isArray(data.children)) {
+    const error = new Error('INVALID_FORMAT');
+    error.invalidFormat = true;
+    throw error;
+  }
+  return data;
+}
+
+async function unlockPayload(payload) {
+  if (!globalThis.crypto?.subtle) {
+    throw new Error(t('unlock.insecureContext'));
+  }
+
+  const safeGet = () => { try { return localStorage.getItem(PASS_KEY); } catch { return null; } };
+  const safeSet = val => { try { localStorage.setItem(PASS_KEY, val); } catch {} };
+  const safeDel = () => { try { localStorage.removeItem(PASS_KEY); } catch {} };
+
+  for (const [candidate, fromStorage] of [[readHashPass(), false], [safeGet(), true]]) {
+    if (!candidate) continue;
+    try {
+      const data = validateFamily(await decryptJson(payload, candidate));
+      safeSet(candidate);
+      return data;
+    } catch (error) {
+      if (error?.invalidFormat || error?.message === 'INVALID_ENCRYPTED_FORMAT') {
+        throw error;
+      }
+      if (fromStorage) safeDel();
+    }
+  }
+
+  const dialog = document.querySelector('#unlockDialog');
+  const form = document.querySelector('#unlockForm');
+  const input = document.querySelector('#passphrase');
+  const errorEl = document.querySelector('#unlockError');
+  const submitBtn = document.querySelector('#unlockSubmit');
+
+  return new Promise((resolve, reject) => {
+    const onCancel = event => event.preventDefault();
+    const onSubmit = async event => {
+      event.preventDefault();
+      errorEl.textContent = '';
+      submitBtn.disabled = true;
+      try {
+        const data = validateFamily(await decryptJson(payload, input.value));
+        safeSet(input.value);
+        input.value = '';
+        dialog.removeEventListener('cancel', onCancel);
+        form.removeEventListener('submit', onSubmit);
+        dialog.close();
+        resolve(data);
+      } catch (error) {
+        if (error?.invalidFormat || error?.message === 'INVALID_ENCRYPTED_FORMAT') {
+          dialog.removeEventListener('cancel', onCancel);
+          form.removeEventListener('submit', onSubmit);
+          dialog.close();
+          reject(error);
+          return;
+        }
+        errorEl.textContent = t('unlock.wrongPass');
+        input.select();
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    dialog.addEventListener('cancel', onCancel);
+    form.addEventListener('submit', onSubmit);
+    dialog.showModal();
+    input.focus();
+  });
+}
+
 const i18nReady = initI18n().then(() => {
   mountLanguageSwitcher(langSelectEl);
   applyView();
 });
 
-const familyReady = fetch('family.json')
-  .then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(data => {
-    if (
-      !data ||
-      typeof data.name !== 'string' ||
-      !Array.isArray(data.children)
-    ) {
-      const error = new Error('INVALID_FORMAT');
-      error.invalidFormat = true;
-      throw error;
-    }
-    return data;
-  });
+const payloadReady = fetch('family.enc.json').then(response => {
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+});
 
-Promise.allSettled([i18nReady, familyReady]).then(([, familyResult]) => {
-  if (familyResult.status === 'fulfilled') {
-    family = familyResult.value;
+Promise.all([i18nReady, payloadReady])
+  .then(([, payload]) => unlockPayload(payload))
+  .then(data => {
+    family = data;
     loadError = null;
     updateCount();
     render({ refit: true });
-  } else {
-    const error = familyResult.reason;
+  })
+  .catch(error => {
     loadError = {
-      invalidFormat: Boolean(error?.invalidFormat),
+      invalidFormat: Boolean(
+        error?.invalidFormat || error?.message === 'INVALID_ENCRYPTED_FORMAT'
+      ),
       detail: error?.message || String(error),
     };
     renderLoadError();
-  }
-});
+  });

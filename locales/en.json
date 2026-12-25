@@ -45,8 +45,15 @@
   },
   "status": {
     "noMatch": "No matching family members found.",
-    "loadError": "Could not load family.json. Start a local web server and check the JSON format.",
-    "invalidFormat": "Invalid family.json format"
+    "loadError": "Could not load family.enc.json. Run \"node encrypt.mjs <passphrase>\" and serve over HTTP(S).",
+    "invalidFormat": "Invalid family data format"
+  },
+  "unlock": {
+    "title": "Enter family passphrase",
+    "placeholder": "Passphrase",
+    "submit": "Unlock",
+    "wrongPass": "Incorrect passphrase. Please try again.",
+    "insecureContext": "Encryption requires HTTPS or localhost."
   },
   "footer": {
     "text": ""

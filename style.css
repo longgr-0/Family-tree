@@ -681,6 +681,29 @@ footer {
   display: none;
 }
 
+.unlock-form input {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px solid #d6e2d7;
+  border-radius: 10px;
+  background: #f4f7f2;
+  color: inherit;
+}
+
+.unlock-form input:focus {
+  outline: 3px solid #74a28070;
+  background: #fff;
+  border-color: #6b9d78;
+}
+
+.unlock-error {
+  min-height: 18px;
+  margin: 8px 0 0;
+  color: #9a564b;
+  font-size: 13px;
+}
+
 @media (max-width: 760px) {
   .intro,
   .interaction-hint,

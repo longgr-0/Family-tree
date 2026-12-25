@@ -45,8 +45,15 @@
   },
   "status": {
     "noMatch": "Không tìm thấy thành viên phù hợp.",
-    "loadError": "Không thể tải family.json. Hãy chạy máy chủ web cục bộ và kiểm tra định dạng JSON.",
-    "invalidFormat": "Định dạng family.json không hợp lệ"
+    "loadError": "Không thể tải family.enc.json. Hãy chạy \"node encrypt.mjs <mật-khẩu>\" và mở qua HTTP(S).",
+    "invalidFormat": "Định dạng dữ liệu gia phả không hợp lệ"
+  },
+  "unlock": {
+    "title": "Nhập mật khẩu gia đình",
+    "placeholder": "Mật khẩu",
+    "submit": "Mở khóa",
+    "wrongPass": "Sai mật khẩu. Vui lòng thử lại.",
+    "insecureContext": "Giải mã yêu cầu HTTPS hoặc localhost."
   },
   "footer": {
     "text": ""
