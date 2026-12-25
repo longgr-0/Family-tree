@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title data-i18n="meta.title">Our Family Tree</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="script.js"></script>
@@ -15,13 +16,14 @@
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
         <input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member" data-i18n-placeholder="topbar.searchPlaceholder" data-i18n-aria-label="topbar.searchAria">
       </label>
+      <button id="viewToggle" type="button"></button>
       <button id="expandAll" type="button" data-i18n="topbar.expandAll">Expand all</button>
       <button id="collapseAll" type="button" data-i18n="topbar.collapseAll">Collapse all</button>
-      <label class="lang-switch" title="Change language" data-i18n-title="topbar.languageAria">
-        <svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
-        <select id="langSelect" aria-label="Change language" data-i18n-aria-label="topbar.languageAria"></select>
-      </label>
     </div>
+    <label class="lang-switch" title="Change language" data-i18n-title="topbar.languageAria">
+      <svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+      <select id="langSelect" aria-label="Change language" data-i18n-aria-label="topbar.languageAria"></select>
+    </label>
   </header>
   <main>
     <section class="intro"><div class="eyebrow" data-i18n="intro.eyebrow">FAMILY CONNECTIONS</div><h1 data-i18n="intro.heading">Every branch tells a story.</h1><p data-i18n="intro.description">Explore generations, discover connections, and keep your family history close.</p><div id="count" class="count"></div></section>
@@ -45,8 +47,10 @@
         <p data-i18n="panel.loading">Loading family...</p>
       </div>
     </section>
+    <div id="list" class="list-view" hidden></div>
     <p id="message" class="message" role="status"></p>
   </main>
+  <dialog id="sheet" class="sheet"><div id="sheetBody"></div><div class="sheet-actions"><button id="sheetToggle" type="button"></button><button id="sheetClose" type="button" data-i18n="topbar.close">Close</button></div></dialog>
   <footer data-i18n="footer.text">Made with ♥ for family.</footer>
 </body>
 </html>

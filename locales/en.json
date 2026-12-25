@@ -9,7 +9,11 @@
     "searchAria": "Find a family member",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
-    "languageAria": "Change language"
+    "languageAria": "Change language",
+    "viewList": "List view",
+    "viewTree": "Tree view",
+    "close": "Close",
+    "children": "Children"
   },
   "intro": {
     "eyebrow": "FAMILY CONNECTIONS",

@@ -19,10 +19,21 @@ const langSelectEl = document.querySelector('#langSelect');
 const worldEl = document.createElement('div');
 worldEl.className = 'tree-world';
 
+const listEl = document.querySelector('#list');
+const viewToggleEl = document.querySelector('#viewToggle');
+const sheetEl = document.querySelector('#sheet');
+const sheetBodyEl = document.querySelector('#sheetBody');
+const sheetToggleEl = document.querySelector('#sheetToggle');
+let view = localStorage.getItem('view') === 'list' ? 'list' : 'tree';
+let sheetPath = null;
+
 const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 1.8;
-const CARD_WIDTH = 204;
-const CARD_HEIGHT = 136;
+const MOBILE = matchMedia('(max-width: 760px)').matches; // shortcut: read once at load, no live resize
+const CARD_WIDTH = MOBILE ? 150 : 204;
+const CARD_HEIGHT = MOBILE ? 104 : 136;
+document.documentElement.style.setProperty('--card-w', `${CARD_WIDTH}px`);
+document.documentElement.style.setProperty('--card-h', `${CARD_HEIGHT}px`);
 const SIBLING_GAP = 36;
 const LEVEL_GAP = 64;
 const CHART_PADDING = 40;
@@ -205,19 +216,90 @@ function personCard(node, query) {
         event.preventDefault();
         return;
       }
-      if (collapsed.has(node.path)) collapsed.delete(node.path);
-      else collapsed.add(node.path);
-      cameraChanged = true;
-      render({ refit: false, anchorPath: node.path });
+      if (MOBILE) return openSheet(node);
+      toggleBranch(node.path);
     });
   } else {
     button.setAttribute(
       'aria-label',
       t('person.ariaLeaf', { name: node.person.name, details })
     );
+    if (MOBILE) button.addEventListener('click', () => !suppressClick && openSheet(node));
   }
 
   return button;
+}
+
+function toggleBranch(path) {
+  if (collapsed.has(path)) collapsed.delete(path);
+  else collapsed.add(path);
+  cameraChanged = true;
+  render({ refit: false, anchorPath: path });
+}
+
+function openSheet(node) {
+  sheetPath = node.path;
+  const { person } = node;
+  const gender = formatGender(person.gender);
+  const title = document.createElement('h2');
+  title.textContent = person.name;
+  const info = document.createElement('p');
+  info.textContent = [gender?.label, formatLifespan(person)].filter(Boolean).join(' · ');
+  sheetBodyEl.replaceChildren(title, info);
+  const kids = person.children || [];
+  if (kids.length) {
+    const label = document.createElement('strong');
+    label.textContent = t('topbar.children');
+    const ul = document.createElement('ul');
+    kids.forEach(kid => {
+      const li = document.createElement('li');
+      li.textContent = kid.name;
+      ul.append(li);
+    });
+    sheetBodyEl.append(label, ul);
+  }
+  sheetToggleEl.hidden = !kids.length;
+  sheetToggleEl.textContent = `${collapsed.has(node.path) ? '+' : '−'} ${t('topbar.children')}`;
+  sheetEl.showModal();
+}
+
+function subtreeMatches(person, query) {
+  return person.name.toLowerCase().includes(query) || (person.children || []).some(c => subtreeMatches(c, query));
+}
+
+function listItem(person, query, path) {
+  const kids = (person.children || []).map((c, i) => [c, i]).filter(([c]) => !query || subtreeMatches(c, query));
+  const gender = formatGender(person.gender);
+  const text = `${gender?.symbol || ''} ${person.name} — ${formatLifespan(person)}`.trim();
+  const hit = query && person.name.toLowerCase().includes(query);
+  if (!kids.length) {
+    const div = document.createElement('div');
+    div.className = `list-leaf${hit ? ' match' : ''}`;
+    div.textContent = text;
+    return div;
+  }
+  const details = document.createElement('details');
+  details.open = !!query || !collapsed.has(path);
+  details.addEventListener('toggle', () => {
+    if (query) return;
+    if (details.open) collapsed.delete(path);
+    else collapsed.add(path);
+  });
+  const summary = document.createElement('summary');
+  summary.textContent = text;
+  if (hit) summary.className = 'match';
+  details.append(summary, ...kids.map(([kid, i]) => listItem(kid, query, `${path}-${i}`)));
+  return details;
+}
+
+function renderList(query) {
+  listEl.replaceChildren(listItem(family, query, '0'));
+}
+
+function applyView() {
+  viewportEl.closest('.tree-panel').hidden = view === 'list';
+  listEl.hidden = view !== 'list';
+  viewToggleEl.textContent = t(view === 'list' ? 'topbar.viewTree' : 'topbar.viewList');
 }
 
 function drawConnections(nodes, svg) {
@@ -427,6 +509,8 @@ function render({ refit = false, anchorPath = null, focusMatch = true } = {}) {
     }
   });
 
+  renderList(query);
+  applyView();
   const matches = query
     ? allPeople(family).filter(person =>
         person.name.toLowerCase().includes(query)
@@ -623,6 +707,18 @@ document.querySelector('#collapseAll').addEventListener('click', () => {
   render({ refit: false, anchorPath: '0' });
 });
 
+viewToggleEl.addEventListener('click', () => {
+  view = view === 'list' ? 'tree' : 'list';
+  localStorage.setItem('view', view);
+  applyView();
+});
+sheetToggleEl.addEventListener('click', () => {
+  sheetEl.close();
+  toggleBranch(sheetPath);
+});
+document.querySelector('#sheetClose').addEventListener('click', () => sheetEl.close());
+sheetEl.addEventListener('click', event => event.target === sheetEl && sheetEl.close());
+
 searchEl.addEventListener('input', () => render({ refit: true }));
 
 const resizeObserver = new ResizeObserver(() => {
@@ -642,6 +738,7 @@ onLanguageChange(() => {
 
 const i18nReady = initI18n().then(() => {
   mountLanguageSwitcher(langSelectEl);
+  applyView();
 });
 
 const familyReady = fetch('family.json')

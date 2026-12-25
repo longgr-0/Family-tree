@@ -75,6 +75,7 @@ button {
   justify-content: flex-end;
   gap: 9px;
   flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .search-wrap {
@@ -135,6 +136,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   padding: 0 11px;
   border: 1px solid #d6e2d7;
   border-radius: 10px;
@@ -356,8 +358,8 @@ main {
 .person {
   position: absolute;
   display: flex;
-  width: 204px;
-  height: 136px;
+  width: var(--card-w, 204px);
+  height: var(--card-h, 136px);
   align-items: center;
   flex-direction: column;
   justify-content: center;
@@ -546,12 +548,12 @@ footer {
 
 @media (max-width: 760px) {
   .topbar {
-    align-items: flex-start;
-    flex-direction: column;
+    flex-wrap: wrap;
     padding: 16px;
   }
 
   .actions {
+    order: 1;
     width: 100%;
   }
 
@@ -604,6 +606,125 @@ footer {
   .tree {
     height: 58vh;
     min-height: 460px;
+  }
+}
+
+.tree-panel[hidden],
+.list-view[hidden] {
+  display: none;
+}
+
+.list-view {
+  padding: 16px;
+  border: 1px solid #dfe7dc;
+  border-radius: 18px;
+  background: #fff;
+  line-height: 1.5;
+}
+
+.list-view details,
+.list-view .list-leaf {
+  margin-left: 18px;
+}
+
+.list-view > details,
+.list-view > .list-leaf {
+  margin-left: 0;
+}
+
+.list-view summary,
+.list-view .list-leaf {
+  padding: 9px 4px;
+  cursor: pointer;
+}
+
+.list-view .list-leaf {
+  cursor: default;
+}
+
+.list-view .match {
+  background: #fff9df;
+  border-radius: 6px;
+}
+
+.sheet {
+  width: min(420px, calc(100vw - 24px));
+  padding: 20px;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+}
+
+.sheet::backdrop {
+  background: #0006;
+}
+
+.sheet h2 {
+  margin: 0 0 6px;
+}
+
+.sheet ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.sheet-actions button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #d6e2d7;
+  border-radius: 10px;
+  background: #edf4eb;
+  color: #355b45;
+  font-weight: 650;
+}
+
+.sheet-actions button[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .intro,
+  .interaction-hint,
+  .panel-title span,
+  .brand small,
+  footer {
+    display: none;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .actions button,
+  .lang-switch {
+    min-height: 44px;
+  }
+
+  .tree {
+    height: calc(100dvh - 230px);
+    min-height: 360px;
+  }
+
+  .person .toggle {
+    width: 32px;
+    height: 32px;
+    bottom: -16px;
+  }
+
+  .sheet {
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
 
