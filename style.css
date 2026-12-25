@@ -368,17 +368,17 @@ button.person[aria-expanded] {
 
 .gender-badge {
   position: absolute;
-  right: -4px;
-  bottom: -2px;
+  right: -8px;
+  bottom: -4px;
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border: 2px solid #fff;
   border-radius: 50%;
   background: #e5efe3;
   color: #3f6a50;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1;
 }
