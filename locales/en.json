@@ -10,6 +10,7 @@
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "languageAria": "Change language",
+    "menuAria": "More actions",
     "viewList": "List view",
     "viewTree": "Tree view",
     "close": "Close",

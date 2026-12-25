@@ -9,9 +9,15 @@ import {
 
 const searchEl = document.querySelector('#search');
 const countEl = document.querySelector('#count');
+const menuCountEl = document.querySelector('#menuCount');
 const messageEl = document.querySelector('#message');
 const viewportEl = document.querySelector('#tree');
 const fitEl = document.querySelector('#fitTree');
+const fitFloatEl = document.querySelector('#fitTreeFloat');
+const menuToggleEl = document.querySelector('#menuToggle');
+const controlsMenuEl = document.querySelector('#controlsMenu');
+const treeHintEl = document.querySelector('#treeHint');
+const treeHintCloseEl = document.querySelector('#treeHintClose');
 const langSelectEl = document.querySelector('#langSelect');
 
 const worldEl = document.createElement('div');
@@ -468,10 +474,12 @@ function focusChartPoint(worldX, worldY, nextZoom) {
 function updateCount() {
   if (!family) return;
   const total = allPeople(family).length;
-  countEl.textContent = t('intro.count', {
+  const text = t('intro.count', {
     total,
     connections: Math.max(0, total - 1),
   });
+  countEl.textContent = text;
+  menuCountEl.textContent = text;
 }
 
 function renderLoadError() {
@@ -627,6 +635,7 @@ viewportEl.addEventListener('pointermove', event => {
   );
   if (!pointerMoved && gesture.count === 1 && movement <= 6) return;
   pointerMoved = true;
+  dismissHint();
 
   if (viewportEl.hasPointerCapture(event.pointerId) === false) {
     viewportEl.setPointerCapture(event.pointerId);
@@ -730,6 +739,56 @@ viewportEl.addEventListener('dblclick', event => {
 });
 
 fitEl.addEventListener('click', fitChart);
+fitFloatEl.addEventListener('click', fitChart);
+
+function setMenuOpen(open) {
+  controlsMenuEl.classList.toggle('open', open);
+  menuToggleEl.setAttribute('aria-expanded', String(open));
+}
+
+menuToggleEl.addEventListener('click', () => {
+  setMenuOpen(!controlsMenuEl.classList.contains('open'));
+});
+
+controlsMenuEl.addEventListener('click', event => {
+  if (event.target.closest('button')) setMenuOpen(false);
+});
+
+document.addEventListener('click', event => {
+  if (
+    controlsMenuEl.classList.contains('open') &&
+    !event.target.closest('#controlsMenu, #menuToggle')
+  ) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && controlsMenuEl.classList.contains('open')) {
+    setMenuOpen(false);
+    menuToggleEl.focus();
+  }
+});
+
+const HINT_KEY = 'family-tree-hint-dismissed';
+
+function dismissHint() {
+  if (treeHintEl.hidden) return;
+  treeHintEl.hidden = true;
+  try {
+    localStorage.setItem(HINT_KEY, '1');
+  } catch {}
+}
+
+function showHintIfNeeded() {
+  if (!MOBILE) return;
+  try {
+    if (localStorage.getItem(HINT_KEY)) return;
+  } catch {}
+  treeHintEl.hidden = false;
+}
+
+treeHintCloseEl.addEventListener('click', dismissHint);
 
 function collectPaths(person, path = '0') {
   return (person.children || []).length
@@ -891,6 +950,7 @@ Promise.all([i18nReady, payloadReady])
     loadError = null;
     updateCount();
     render({ refit: true });
+    showHintIfNeeded();
   })
   .catch(error => {
     loadError = {

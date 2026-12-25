@@ -16,15 +16,21 @@
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
         <input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member" data-i18n-placeholder="topbar.searchPlaceholder" data-i18n-aria-label="topbar.searchAria">
       </label>
-      <button id="viewToggle" type="button"></button>
-      <button id="expandAll" type="button" data-i18n="topbar.expandAll">Expand all</button>
-      <button id="collapseAll" type="button" data-i18n="topbar.collapseAll">Collapse all</button>
-      <button id="fitTree" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)" data-i18n="panel.fit" data-i18n-aria-label="panel.fitAria" data-i18n-title="panel.fitTitle">Fit</button>
+      <div id="controlsMenu" class="menu-panel">
+        <button id="viewToggle" type="button"></button>
+        <button id="expandAll" type="button" data-i18n="topbar.expandAll">Expand all</button>
+        <button id="collapseAll" type="button" data-i18n="topbar.collapseAll">Collapse all</button>
+        <button id="fitTree" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)" data-i18n="panel.fit" data-i18n-aria-label="panel.fitAria" data-i18n-title="panel.fitTitle">Fit</button>
+        <div id="menuCount" class="menu-count"></div>
+      </div>
     </div>
     <label class="lang-switch" title="Change language" data-i18n-title="topbar.languageAria">
       <svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
       <select id="langSelect" aria-label="Change language" data-i18n-aria-label="topbar.languageAria"></select>
     </label>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="controlsMenu" aria-label="More actions" data-i18n-aria-label="topbar.menuAria">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>
+    </button>
   </header>
   <main>
     <section class="intro"><div class="eyebrow" data-i18n="intro.eyebrow">FAMILY CONNECTIONS</div><h1 data-i18n="intro.heading">Every branch tells a story.</h1><p data-i18n="intro.description">Explore generations, discover connections, and keep your family history close.</p><div id="count" class="count"></div></section>
@@ -41,6 +47,13 @@
       <div id="tree" class="tree" tabindex="0" aria-label="Interactive family tree. Drag to pan, use the mouse wheel or pinch to zoom, and press 0 to fit." data-i18n-aria-label="panel.treeAria">
         <p data-i18n="panel.loading">Loading family...</p>
       </div>
+      <div id="treeHint" class="tree-hint" role="status" hidden>
+        <span data-i18n="panel.hint">Drag to move · Scroll or pinch to zoom</span>
+        <button id="treeHintClose" type="button" aria-label="Close" data-i18n-aria-label="topbar.close">×</button>
+      </div>
+      <button id="fitTreeFloat" class="tree-fab" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)" data-i18n-aria-label="panel.fitAria" data-i18n-title="panel.fitTitle">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+      </button>
     </section>
     <div id="list" class="list-view" hidden></div>
     <p id="message" class="message" role="status"></p>
