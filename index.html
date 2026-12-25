@@ -3,46 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Our Family Tree</title>
+  <title data-i18n="meta.title">Our Family Tree</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-icon">🌳</span><div><strong>Our Family Tree</strong><small>Roots, stories & connections</small></div></div>
+    <div class="brand"><span class="brand-icon">🌳</span><div><strong data-i18n="topbar.brandTitle">Our Family Tree</strong><small data-i18n="topbar.brandSubtitle">Roots, stories & connections</small></div></div>
     <div class="actions">
       <label class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
-        <input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member">
+        <input id="search" type="search" placeholder="Find a family member..." aria-label="Find a family member" data-i18n-placeholder="topbar.searchPlaceholder" data-i18n-aria-label="topbar.searchAria">
       </label>
-      <button id="expandAll" type="button">Expand all</button>
-      <button id="collapseAll" type="button">Collapse all</button>
+      <button id="expandAll" type="button" data-i18n="topbar.expandAll">Expand all</button>
+      <button id="collapseAll" type="button" data-i18n="topbar.collapseAll">Collapse all</button>
+      <label class="lang-switch" title="Change language" data-i18n-title="topbar.languageAria">
+        <svg class="lang-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+        <select id="langSelect" aria-label="Change language" data-i18n-aria-label="topbar.languageAria"></select>
+      </label>
     </div>
   </header>
   <main>
-    <section class="intro"><div class="eyebrow">FAMILY CONNECTIONS</div><h1>Every branch tells a story.</h1><p>Explore generations, discover connections, and keep your family history close.</p><div id="count" class="count"></div></section>
-    <section class="tree-panel" aria-label="Family tree">
+    <section class="intro"><div class="eyebrow" data-i18n="intro.eyebrow">FAMILY CONNECTIONS</div><h1 data-i18n="intro.heading">Every branch tells a story.</h1><p data-i18n="intro.description">Explore generations, discover connections, and keep your family history close.</p><div id="count" class="count"></div></section>
+    <section class="tree-panel" aria-label="Family tree" data-i18n-aria-label="panel.ariaLabel">
       <div class="panel-heading">
         <div class="panel-title">
-          <h2>Family members</h2>
-          <span>Click a card to hide or reveal its branch</span>
+          <h2 data-i18n="panel.title">Family members</h2>
+          <span data-i18n="panel.subtitle">Click a card to hide or reveal its branch</span>
         </div>
         <div class="tree-tools">
-          <span class="interaction-hint">Drag to move · Scroll or pinch to zoom</span>
-          <div class="zoom-controls" role="group" aria-label="Tree zoom controls">
-            <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+          <span class="interaction-hint" data-i18n="panel.hint">Drag to move · Scroll or pinch to zoom</span>
+          <div class="zoom-controls" role="group" aria-label="Tree zoom controls" data-i18n-aria-label="panel.zoomGroupAria">
+            <button id="zoomOut" type="button" aria-label="Zoom out" data-i18n-aria-label="panel.zoomOutAria">−</button>
             <output id="zoomLevel" aria-live="polite">100%</output>
-            <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
-            <button id="fitTree" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)">Fit</button>
+            <button id="zoomIn" type="button" aria-label="Zoom in" data-i18n-aria-label="panel.zoomInAria">+</button>
+            <button id="fitTree" type="button" aria-label="Fit tree to view" title="Fit tree to view (0)" data-i18n="panel.fit" data-i18n-aria-label="panel.fitAria" data-i18n-title="panel.fitTitle">Fit</button>
           </div>
         </div>
       </div>
-      <div id="tree" class="tree" tabindex="0" aria-label="Interactive family tree. Drag to pan, use the mouse wheel or pinch to zoom, and press 0 to fit.">
-        <p>Loading family...</p>
+      <div id="tree" class="tree" tabindex="0" aria-label="Interactive family tree. Drag to pan, use the mouse wheel or pinch to zoom, and press 0 to fit." data-i18n-aria-label="panel.treeAria">
+        <p data-i18n="panel.loading">Loading family...</p>
       </div>
     </section>
     <p id="message" class="message" role="status"></p>
   </main>
-  <footer>Made with ♥ for family.</footer>
+  <footer data-i18n="footer.text">Made with ♥ for family.</footer>
 </body>
 </html>

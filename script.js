@@ -1,24 +1,36 @@
+import {
+  getLanguage,
+  initI18n,
+  mountLanguageSwitcher,
+  onLanguageChange,
+  t,
+} from './i18n.js';
+
 const searchEl = document.querySelector('#search');
+const countEl = document.querySelector('#count');
 const messageEl = document.querySelector('#message');
 const viewportEl = document.querySelector('#tree');
 const zoomLevelEl = document.querySelector('#zoomLevel');
 const zoomInEl = document.querySelector('#zoomIn');
 const zoomOutEl = document.querySelector('#zoomOut');
 const fitEl = document.querySelector('#fitTree');
+const langSelectEl = document.querySelector('#langSelect');
 
 const worldEl = document.createElement('div');
 worldEl.className = 'tree-world';
 
 const MIN_ZOOM = 0.01;
 const MAX_ZOOM = 1.8;
-const CARD_WIDTH = 184;
-const CARD_HEIGHT = 120;
+const CARD_WIDTH = 204;
+const CARD_HEIGHT = 136;
 const SIBLING_GAP = 36;
 const LEVEL_GAP = 64;
 const CHART_PADDING = 40;
 
 let family = null;
+let loadError = null;
 let chartSize = { width: 0, height: 0 };
+let currentPositions = new Map();
 let zoom = 1;
 let offset = { x: 0, y: 0 };
 let cameraChanged = false;
@@ -81,6 +93,50 @@ function positionTree(node, x, y, positions) {
   });
 }
 
+function formatDate(value) {
+  if (!value) return '';
+  const text = String(value).trim();
+  const locale = getLanguage();
+  const fullDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (fullDate) {
+    const [, year, month, day] = fullDate;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    }).format(date);
+  }
+  const yearMonth = /^(\d{4})-(\d{2})$/.exec(text);
+  if (yearMonth) {
+    const [, year, month] = yearMonth;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, 1));
+    return new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(date);
+  }
+  return text;
+}
+
+function formatGender(value) {
+  const normalized = String(value || '').trim().toLowerCase();
+  if (normalized === 'male') return { label: t('person.male'), symbol: '♂', className: 'male' };
+  if (normalized === 'female') return { label: t('person.female'), symbol: '♀', className: 'female' };
+  return null;
+}
+
+function formatLifespan(person) {
+  const birth = formatDate(person.birthDate);
+  const death = formatDate(person.deathDate);
+  if (birth && death) return t('person.lifespan', { birth, death });
+  if (birth) return t('person.born', { date: birth });
+  if (death) return t('person.died', { date: death });
+  return t('person.fallbackRole');
+}
+
 function svgElement(name, attributes = {}) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', name);
   Object.entries(attributes).forEach(([key, value]) =>
@@ -102,19 +158,33 @@ function personCard(node, query) {
   if (query) button.classList.add(matches ? 'match' : 'dim');
   if (isCollapsed) button.classList.add('collapsed');
 
+  const gender = formatGender(node.person.gender);
+  if (gender) button.classList.add(`gender-${gender.className}`);
+  if (node.person.deathDate) button.classList.add('deceased');
+
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
   avatar.textContent = initials(node.person.name);
 
+  if (gender) {
+    const badge = document.createElement('span');
+    badge.className = 'gender-badge';
+    badge.textContent = gender.symbol;
+    badge.title = gender.label;
+    badge.setAttribute('aria-hidden', 'true');
+    avatar.append(badge);
+  }
+
   const name = document.createElement('strong');
   name.textContent = node.person.name;
 
-  const year = document.createElement('small');
-  year.textContent = node.person.birthYear
-    ? `Born ${node.person.birthYear}`
-    : 'Family member';
+  const dates = document.createElement('small');
+  dates.className = 'dates';
+  dates.textContent = formatLifespan(node.person);
 
-  button.append(avatar, name, year);
+  button.append(avatar, name, dates);
+
+  const details = [gender?.label, dates.textContent].filter(Boolean).join(', ');
 
   if (hasChildren) {
     const toggle = document.createElement('span');
@@ -125,7 +195,10 @@ function personCard(node, query) {
     button.setAttribute('aria-expanded', String(!isCollapsed));
     button.setAttribute(
       'aria-label',
-      `${node.person.name}: ${isCollapsed ? 'show' : 'hide'} descendants`
+      t(isCollapsed ? 'person.ariaToggleShow' : 'person.ariaToggleHide', {
+        name: node.person.name,
+        details,
+      })
     );
     button.addEventListener('click', event => {
       if (suppressClick) {
@@ -134,10 +207,14 @@ function personCard(node, query) {
       }
       if (collapsed.has(node.path)) collapsed.delete(node.path);
       else collapsed.add(node.path);
-      render({ refit: true });
+      cameraChanged = true;
+      render({ refit: false, anchorPath: node.path });
     });
   } else {
-    button.setAttribute('aria-label', node.person.name);
+    button.setAttribute(
+      'aria-label',
+      t('person.ariaLeaf', { name: node.person.name, details })
+    );
   }
 
   return button;
@@ -187,7 +264,7 @@ function updateTransform() {
     scaledHeight <= viewportEl.clientHeight
       ? (viewportEl.clientHeight - scaledHeight) / 2
       : clamp(offset.y, viewportEl.clientHeight - scaledHeight, 0);
-  worldEl.style.transform = `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`;
+  worldEl.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`;
   zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
   zoomOutEl.disabled = zoom <= MIN_ZOOM + 0.001;
   zoomInEl.disabled = zoom >= MAX_ZOOM - 0.001;
@@ -254,8 +331,33 @@ function focusChartPoint(worldX, worldY, nextZoom) {
   updateTransform();
 }
 
-function render({ refit = false } = {}) {
+function updateCount() {
   if (!family) return;
+  const total = allPeople(family).length;
+  countEl.textContent = t('intro.count', {
+    total,
+    connections: Math.max(0, total - 1),
+  });
+}
+
+function renderLoadError() {
+  if (!loadError) return;
+  viewportEl.textContent = t('status.loadError');
+  messageEl.textContent = loadError.invalidFormat
+    ? t('status.invalidFormat')
+    : loadError.detail;
+}
+
+function render({ refit = false, anchorPath = null, focusMatch = true } = {}) {
+  if (!family) return;
+
+  const prevAnchor = anchorPath ? currentPositions.get(anchorPath) : null;
+  const anchorScreen = prevAnchor
+    ? {
+        x: offset.x + (prevAnchor.x + CHART_PADDING + CARD_WIDTH / 2) * zoom,
+        y: offset.y + (prevAnchor.y + CHART_PADDING + CARD_HEIGHT / 2) * zoom,
+      }
+    : null;
 
   const query = searchEl.value.trim().toLowerCase();
   const root = measureTree(family, '0', query);
@@ -293,14 +395,25 @@ function render({ refit = false } = {}) {
     x: node.x,
     y: node.y,
   }));
+  currentPositions = new Map(shiftedPositions.map(node => [node.path, node]));
   drawConnections(shiftedPositions, svg);
   shiftedPositions.forEach(node => cardLayer.append(personCard(node, query)));
 
   viewportEl.replaceChildren(worldEl);
   requestAnimationFrame(() => {
-    if (refit || !cameraChanged) frameChart();
-    else updateTransform();
-    if (query) {
+    if (refit) {
+      frameChart();
+    } else {
+      const nextAnchor = anchorPath ? currentPositions.get(anchorPath) : null;
+      if (anchorScreen && nextAnchor) {
+        offset = {
+          x: anchorScreen.x - (nextAnchor.x + CHART_PADDING + CARD_WIDTH / 2) * zoom,
+          y: anchorScreen.y - (nextAnchor.y + CHART_PADDING + CARD_HEIGHT / 2) * zoom,
+        };
+      }
+      updateTransform();
+    }
+    if (query && focusMatch) {
       const match = shiftedPositions.find(node =>
         node.person.name.toLowerCase().includes(query)
       );
@@ -319,8 +432,7 @@ function render({ refit = false } = {}) {
         person.name.toLowerCase().includes(query)
       ).length
     : 0;
-  messageEl.textContent =
-    query && !matches ? 'No matching family members found.' : '';
+  messageEl.textContent = query && !matches ? t('status.noMatch') : '';
 }
 
 function resetPointerState() {
@@ -500,23 +612,39 @@ function collectPaths(person, path = '0') {
 
 document.querySelector('#expandAll').addEventListener('click', () => {
   collapsed.clear();
-  render({ refit: true });
+  cameraChanged = true;
+  render({ refit: false, anchorPath: '0' });
 });
 
 document.querySelector('#collapseAll').addEventListener('click', () => {
   if (!family) return;
   collectPaths(family).forEach(path => collapsed.add(path));
-  render({ refit: true });
+  cameraChanged = true;
+  render({ refit: false, anchorPath: '0' });
 });
 
 searchEl.addEventListener('input', () => render({ refit: true }));
 
 const resizeObserver = new ResizeObserver(() => {
   if (!cameraChanged) frameChart();
+  else updateTransform();
 });
 resizeObserver.observe(viewportEl);
 
-fetch('family.json')
+onLanguageChange(() => {
+  if (family) {
+    updateCount();
+    render({ refit: false, focusMatch: false });
+  } else if (loadError) {
+    renderLoadError();
+  }
+});
+
+const i18nReady = initI18n().then(() => {
+  mountLanguageSwitcher(langSelectEl);
+});
+
+const familyReady = fetch('family.json')
   .then(response => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
@@ -527,16 +655,25 @@ fetch('family.json')
       typeof data.name !== 'string' ||
       !Array.isArray(data.children)
     ) {
-      throw new Error('Invalid family.json format');
+      const error = new Error('INVALID_FORMAT');
+      error.invalidFormat = true;
+      throw error;
     }
-    family = data;
-    const total = allPeople(family).length;
-    document.querySelector('#count').textContent =
-      `${total} family members · ${Math.max(0, total - 1)} connections`;
-    render({ refit: true });
-  })
-  .catch(error => {
-    viewportEl.textContent =
-      'Could not load family.json. Start a local web server and check the JSON format.';
-    messageEl.textContent = error.message;
+    return data;
   });
+
+Promise.allSettled([i18nReady, familyReady]).then(([, familyResult]) => {
+  if (familyResult.status === 'fulfilled') {
+    family = familyResult.value;
+    loadError = null;
+    updateCount();
+    render({ refit: true });
+  } else {
+    const error = familyResult.reason;
+    loadError = {
+      invalidFormat: Boolean(error?.invalidFormat),
+      detail: error?.message || String(error),
+    };
+    renderLoadError();
+  }
+});

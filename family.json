@@ -1,55 +1,77 @@
 {
   "name": "James Johnson",
-  "birthYear": 1940,
+  "gender": "male",
+  "birthDate": "1940-12-13",
+  "deathDate": "2001-02-19",
   "children": [
     {
       "name": "Mary Johnson",
-      "birthYear": 1940,
+      "gender": "female",
+      "birthDate": "1940-06-02",
+      "deathDate": "2006-01-21",
       "children": [
         {
           "name": "Linda Miller",
-          "birthYear": 1972,
+          "gender": "female",
+          "birthDate": "1972-10-16",
+          "deathDate": null,
           "children": [
             {
               "name": "Margaret Brown",
-              "birthYear": 1995,
+              "gender": "male",
+              "birthDate": "1995-09-05",
+              "deathDate": "2010-07-16",
               "children": []
             },
             {
               "name": "Steven Brown",
-              "birthYear": 1996,
+              "gender": "male",
+              "birthDate": "1996-07-27",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Charles Miller",
-          "birthYear": 1973,
+          "gender": "male",
+          "birthDate": "1973-11-16",
+          "deathDate": null,
           "children": [
             {
               "name": "Sandra Brown",
-              "birthYear": 1997,
+              "gender": "female",
+              "birthDate": "1997-12-19",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Paul Davis",
-              "birthYear": 1998,
+              "gender": "female",
+              "birthDate": "1998-07-12",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Elizabeth Miller",
-          "birthYear": 1974,
+          "gender": "male",
+          "birthDate": "1974-10-18",
+          "deathDate": null,
           "children": [
             {
               "name": "Ashley Davis",
-              "birthYear": 1999,
+              "gender": "female",
+              "birthDate": "1999-08-26",
+              "deathDate": "2015-04-05",
               "children": []
             },
             {
               "name": "Andrew Davis",
-              "birthYear": 2000,
+              "gender": "female",
+              "birthDate": "2000-11-16",
+              "deathDate": null,
               "children": []
             }
           ]
@@ -58,52 +80,72 @@
     },
     {
       "name": "John Johnson",
-      "birthYear": 1941,
+      "gender": "male",
+      "birthDate": "1941-11-04",
+      "deathDate": "1999-12-13",
       "children": [
         {
           "name": "Joseph Miller",
-          "birthYear": 1975,
+          "gender": "male",
+          "birthDate": "1975-06-30",
+          "deathDate": null,
           "children": [
             {
               "name": "Kimberly Davis",
-              "birthYear": 2001,
+              "gender": "male",
+              "birthDate": "2001-11-12",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Joshua Davis",
-              "birthYear": 2002,
+              "gender": "male",
+              "birthDate": "2002-08-12",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Barbara Miller",
-          "birthYear": 1976,
+          "gender": "male",
+          "birthDate": "1976-02-20",
+          "deathDate": "2015-02-02",
           "children": [
             {
               "name": "Emily Davis",
-              "birthYear": 2003,
+              "gender": "male",
+              "birthDate": "2003-09-21",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Kenneth Davis",
-              "birthYear": 2004,
+              "gender": "male",
+              "birthDate": "2004-02-18",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Thomas Miller",
-          "birthYear": 1977,
+          "gender": "female",
+          "birthDate": "1977-11-16",
+          "deathDate": null,
           "children": [
             {
               "name": "Donna Wilson",
-              "birthYear": 2005,
+              "gender": "male",
+              "birthDate": "2005-02-09",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Kevin Wilson",
-              "birthYear": 2006,
+              "gender": "male",
+              "birthDate": "2006-11-19",
+              "deathDate": null,
               "children": []
             }
           ]
@@ -112,52 +154,72 @@
     },
     {
       "name": "Patricia Johnson",
-      "birthYear": 1941,
+      "gender": "male",
+      "birthDate": "1941-12-24",
+      "deathDate": null,
       "children": [
         {
           "name": "Susan Miller",
-          "birthYear": 1978,
+          "gender": "male",
+          "birthDate": "1978-02-06",
+          "deathDate": null,
           "children": [
             {
               "name": "Michelle Wilson",
-              "birthYear": 2007,
+              "gender": "male",
+              "birthDate": "2007-01-27",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Brian Wilson",
-              "birthYear": 2008,
+              "gender": "female",
+              "birthDate": "2008-08-10",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Christopher Smith",
-          "birthYear": 1979,
+          "gender": "male",
+          "birthDate": "1979-07-23",
+          "deathDate": "2025-03-18",
           "children": [
             {
               "name": "Carol Wilson",
-              "birthYear": 2009,
+              "gender": "male",
+              "birthDate": "2009-07-11",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "George Wilson",
-              "birthYear": 1990,
+              "gender": "male",
+              "birthDate": "1990-12-02",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Jessica Smith",
-          "birthYear": 1980,
+          "gender": "male",
+          "birthDate": "1980-06-27",
+          "deathDate": "2020-07-10",
           "children": [
             {
               "name": "Amanda Wilson",
-              "birthYear": 1991,
+              "gender": "female",
+              "birthDate": "1991-09-11",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Edward Taylor",
-              "birthYear": 1992,
+              "gender": "female",
+              "birthDate": "1992-08-30",
+              "deathDate": null,
               "children": []
             }
           ]
@@ -166,52 +228,72 @@
     },
     {
       "name": "William Johnson",
-      "birthYear": 1942,
+      "gender": "male",
+      "birthDate": "1942-09-25",
+      "deathDate": "1999-12-10",
       "children": [
         {
           "name": "Daniel Smith",
-          "birthYear": 1981,
+          "gender": "female",
+          "birthDate": "1981-02-16",
+          "deathDate": "2011-11-05",
           "children": [
             {
               "name": "Melissa Taylor",
-              "birthYear": 1993,
+              "gender": "male",
+              "birthDate": "1993-03-16",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Ronald Taylor",
-              "birthYear": 1994,
+              "gender": "male",
+              "birthDate": "1994-08-03",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Karen Smith",
-          "birthYear": 1965,
+          "gender": "male",
+          "birthDate": "1965-05-11",
+          "deathDate": "2010-08-12",
           "children": [
             {
               "name": "Deborah Taylor",
-              "birthYear": 1995,
+              "gender": "male",
+              "birthDate": "1995-10-15",
+              "deathDate": null,
               "children": []
             },
             {
               "name": "Timothy Taylor",
-              "birthYear": 1996,
+              "gender": "female",
+              "birthDate": "1996-12-30",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Matthew Smith",
-          "birthYear": 1966,
+          "gender": "female",
+          "birthDate": "1966-09-06",
+          "deathDate": "2019-01-04",
           "children": [
             {
               "name": "Stephanie Taylor",
-              "birthYear": 1997,
+              "gender": "male",
+              "birthDate": "1997-07-31",
+              "deathDate": "2016-04-01",
               "children": []
             },
             {
               "name": "Jason Taylor",
-              "birthYear": 1998,
+              "gender": "male",
+              "birthDate": "1998-01-17",
+              "deathDate": null,
               "children": []
             }
           ]
@@ -220,48 +302,66 @@
     },
     {
       "name": "Jennifer Johnson",
-      "birthYear": 1942,
+      "gender": "female",
+      "birthDate": "1942-02-10",
+      "deathDate": "2006-05-29",
       "children": [
         {
           "name": "Nancy Smith",
-          "birthYear": 1967,
+          "gender": "male",
+          "birthDate": "1967-04-02",
+          "deathDate": "2013-02-05",
           "children": [
             {
               "name": "Rebecca Anderson",
-              "birthYear": 1999,
+              "gender": "male",
+              "birthDate": "1999-11-23",
+              "deathDate": null,
               "children": []
             }
           ]
         },
         {
           "name": "Anthony Smith",
-          "birthYear": 1968,
+          "gender": "male",
+          "birthDate": "1968-07-21",
+          "deathDate": null,
           "children": []
         },
         {
           "name": "Lisa Brown",
-          "birthYear": 1969,
+          "gender": "male",
+          "birthDate": "1969-03-18",
+          "deathDate": null,
           "children": []
         }
       ]
     },
     {
       "name": "Richard Johnson",
-      "birthYear": 1943,
+      "gender": "male",
+      "birthDate": "1943-04-11",
+      "deathDate": "2021-05-25",
       "children": [
         {
           "name": "Mark Brown",
-          "birthYear": 1970,
+          "gender": "male",
+          "birthDate": "1970-03-15",
+          "deathDate": "2010-12-23",
           "children": []
         },
         {
           "name": "Betty Brown",
-          "birthYear": 1971,
+          "gender": "male",
+          "birthDate": "1971-09-13",
+          "deathDate": "2017-04-20",
           "children": []
         },
         {
           "name": "Donald Brown",
-          "birthYear": 1972,
+          "gender": "male",
+          "birthDate": "1972-02-11",
+          "deathDate": null,
           "children": []
         }
       ]
