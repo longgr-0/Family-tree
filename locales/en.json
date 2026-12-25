@@ -35,6 +35,7 @@
   "person": {
     "male": "Male",
     "female": "Female",
+    "partner": "Partner",
     "born": "Born {date}",
     "died": "Died {date}",
     "lifespan": "{birth} – {death}",

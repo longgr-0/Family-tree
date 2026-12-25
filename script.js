@@ -33,6 +33,7 @@ const CARD_HEIGHT = MOBILE ? 104 : 136;
 document.documentElement.style.setProperty('--card-w', `${CARD_WIDTH}px`);
 document.documentElement.style.setProperty('--card-h', `${CARD_HEIGHT}px`);
 const SIBLING_GAP = 36;
+const PARTNER_GAP = MOBILE ? 14 : 22;
 const LEVEL_GAP = 64;
 const CHART_PADDING = 40;
 
@@ -50,7 +51,22 @@ let pointerMoved = false;
 let suppressClick = false;
 
 function allPeople(person) {
-  return [person, ...(person.children || []).flatMap(allPeople)];
+  return [
+    person,
+    ...(person.partner ? [person.partner] : []),
+    ...(person.children || []).flatMap(allPeople),
+  ];
+}
+
+function nodeWidth(person) {
+  return person.partner ? CARD_WIDTH * 2 + PARTNER_GAP : CARD_WIDTH;
+}
+
+function personMatches(person, query) {
+  return (
+    person.name.toLowerCase().includes(query) ||
+    Boolean(person.partner?.name?.toLowerCase().includes(query))
+  );
 }
 
 function initials(name) {
@@ -72,17 +88,19 @@ function measureTree(person, path, query) {
       SIBLING_GAP * (childNodes.length - 1)
     : 0;
 
+  const ownWidth = nodeWidth(person);
   return {
     person,
     path,
     children: childNodes,
-    width: Math.max(CARD_WIDTH, childrenWidth),
+    ownWidth,
+    width: Math.max(ownWidth, childrenWidth),
   };
 }
 
 function positionTree(node, x, y, positions) {
   const centerX = x + node.width / 2;
-  positions.push({ ...node, x: centerX - CARD_WIDTH / 2, y });
+  positions.push({ ...node, x: centerX - node.ownWidth / 2, y });
 
   if (!node.children.length) return;
 
@@ -129,26 +147,22 @@ function svgElement(name, attributes = {}) {
   return element;
 }
 
-function personCard(node, query) {
-  const hasChildren = (node.person.children || []).length > 0;
-  const isCollapsed = collapsed.has(node.path) && !query;
-  const matches = node.person.name.toLowerCase().includes(query);
+function buildCard(person, x, y, query, { isPartner = false } = {}) {
+  const matches = person.name.toLowerCase().includes(query);
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'person';
-  button.style.left = `${node.x}px`;
-  button.style.top = `${node.y}px`;
-  button.dataset.path = node.path;
+  button.className = isPartner ? 'person partner' : 'person';
+  button.style.left = `${x}px`;
+  button.style.top = `${y}px`;
   if (query) button.classList.add(matches ? 'match' : 'dim');
-  if (isCollapsed) button.classList.add('collapsed');
 
-  const gender = formatGender(node.person.gender);
+  const gender = formatGender(person.gender);
   if (gender) button.classList.add(`gender-${gender.className}`);
-  if (node.person.deathDate) button.classList.add('deceased');
+  if (person.deathDate) button.classList.add('deceased');
 
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
-  avatar.textContent = initials(node.person.name);
+  avatar.textContent = initials(person.name);
 
   if (gender) {
     const badge = document.createElement('span');
@@ -160,15 +174,31 @@ function personCard(node, query) {
   }
 
   const name = document.createElement('strong');
-  name.textContent = node.person.name;
+  name.textContent = person.name;
 
   const dates = document.createElement('small');
   dates.className = 'dates';
-  dates.textContent = formatLifespan(node.person);
+  dates.textContent = formatLifespan(person);
 
   button.append(avatar, name, dates);
 
-  const details = [gender?.label, dates.textContent].filter(Boolean).join(', ');
+  const details = [
+    isPartner ? t('person.partner') : null,
+    gender?.label,
+    dates.textContent,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  return { button, details };
+}
+
+function personCards(node, query) {
+  const hasChildren = (node.person.children || []).length > 0;
+  const isCollapsed = collapsed.has(node.path) && !query;
+  const { button, details } = buildCard(node.person, node.x, node.y, query);
+  button.dataset.path = node.path;
+  if (isCollapsed) button.classList.add('collapsed');
 
   if (hasChildren) {
     const toggle = document.createElement('span');
@@ -189,18 +219,32 @@ function personCard(node, query) {
         event.preventDefault();
         return;
       }
-      if (MOBILE) return openSheet(node);
-      toggleBranch(node.path);
+      if (event.target.closest('.toggle')) return toggleBranch(node.path);
+      openSheet(node);
     });
   } else {
     button.setAttribute(
       'aria-label',
       t('person.ariaLeaf', { name: node.person.name, details })
     );
-    if (MOBILE) button.addEventListener('click', () => !suppressClick && openSheet(node));
+    button.addEventListener('click', () => !suppressClick && openSheet(node));
   }
 
-  return button;
+  if (!node.person.partner) return [button];
+
+  const { button: partnerBtn, details: partnerDetails } = buildCard(
+    node.person.partner,
+    node.x + CARD_WIDTH + PARTNER_GAP,
+    node.y,
+    query,
+    { isPartner: true }
+  );
+  partnerBtn.setAttribute(
+    'aria-label',
+    t('person.ariaLeaf', { name: node.person.partner.name, details: partnerDetails })
+  );
+  partnerBtn.addEventListener('click', () => !suppressClick && openSheet(node, true));
+  return [button, partnerBtn];
 }
 
 function toggleBranch(path) {
@@ -210,16 +254,30 @@ function toggleBranch(path) {
   render({ refit: false, anchorPath: path });
 }
 
-function openSheet(node) {
+function openSheet(node, isPartner = false) {
   sheetPath = node.path;
-  const { person } = node;
+  const person = isPartner ? node.person.partner : node.person;
+  const partner = isPartner ? node.person : node.person.partner;
   const gender = formatGender(person.gender);
   const title = document.createElement('h2');
   title.textContent = person.name;
   const info = document.createElement('p');
   info.textContent = [gender?.label, formatLifespan(person)].filter(Boolean).join(' · ');
   sheetBodyEl.replaceChildren(title, info);
-  const kids = person.children || [];
+  if (partner) {
+    const partnerGender = formatGender(partner.gender);
+    const partnerLabel = document.createElement('strong');
+    partnerLabel.textContent = t('person.partner');
+    const partnerInfo = document.createElement('p');
+    partnerInfo.textContent = [
+      `${partnerGender?.symbol ? `${partnerGender.symbol} ` : ''}${partner.name}`,
+      formatLifespan(partner),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    sheetBodyEl.append(partnerLabel, partnerInfo);
+  }
+  const kids = node.person.children || [];
   if (kids.length) {
     const label = document.createElement('strong');
     label.textContent = t('topbar.children');
@@ -237,14 +295,23 @@ function openSheet(node) {
 }
 
 function subtreeMatches(person, query) {
-  return person.name.toLowerCase().includes(query) || (person.children || []).some(c => subtreeMatches(c, query));
+  return (
+    personMatches(person, query) ||
+    (person.children || []).some(c => subtreeMatches(c, query))
+  );
+}
+
+function formatListPerson(person) {
+  const gender = formatGender(person.gender);
+  return `${gender?.symbol || ''} ${person.name} — ${formatLifespan(person)}`.trim();
 }
 
 function listItem(person, query, path) {
   const kids = (person.children || []).map((c, i) => [c, i]).filter(([c]) => !query || subtreeMatches(c, query));
-  const gender = formatGender(person.gender);
-  const text = `${gender?.symbol || ''} ${person.name} — ${formatLifespan(person)}`.trim();
-  const hit = query && person.name.toLowerCase().includes(query);
+  const text = person.partner
+    ? `${formatListPerson(person)} ♥ ${formatListPerson(person.partner)}`
+    : formatListPerson(person);
+  const hit = query && personMatches(person, query);
   if (!kids.length) {
     const div = document.createElement('div');
     div.className = `list-leaf${hit ? ' match' : ''}`;
@@ -279,13 +346,28 @@ function drawConnections(nodes, svg) {
   const byPath = new Map(nodes.map(node => [node.path, node]));
 
   nodes.forEach(node => {
+    if (node.person.partner) {
+      const y = node.y + CARD_HEIGHT / 2;
+      svg.append(
+        svgElement('path', {
+          class: 'partner-link',
+          d: `M ${node.x + CARD_WIDTH} ${y} L ${node.x + CARD_WIDTH + PARTNER_GAP} ${y}`,
+        })
+      );
+    }
+
     if (!node.children.length) return;
 
-    const parentX = node.x + CARD_WIDTH / 2;
-    const parentY = node.y + CARD_HEIGHT;
+    const parentX = node.person.partner
+      ? node.x + CARD_WIDTH + PARTNER_GAP / 2
+      : node.x + CARD_WIDTH / 2;
+    const parentY = node.person.partner
+      ? node.y + CARD_HEIGHT / 2
+      : node.y + CARD_HEIGHT;
     const childNodes = node.children.map(child => byPath.get(child.path));
     const childY = childNodes[0].y;
-    const midY = parentY + (childY - parentY) / 2;
+    const rowBottom = node.y + CARD_HEIGHT;
+    const midY = rowBottom + (childY - rowBottom) / 2;
     const leftX = childNodes[0].x + CARD_WIDTH / 2;
     const rightX =
       childNodes[childNodes.length - 1].x + CARD_WIDTH / 2;
@@ -449,7 +531,7 @@ function render({ refit = false, anchorPath = null, focusMatch = true } = {}) {
   }));
   currentPositions = new Map(shiftedPositions.map(node => [node.path, node]));
   drawConnections(shiftedPositions, svg);
-  shiftedPositions.forEach(node => cardLayer.append(personCard(node, query)));
+  shiftedPositions.forEach(node => cardLayer.append(...personCards(node, query)));
 
   viewportEl.replaceChildren(worldEl);
   requestAnimationFrame(() => {
@@ -466,12 +548,10 @@ function render({ refit = false, anchorPath = null, focusMatch = true } = {}) {
       updateTransform();
     }
     if (query && focusMatch) {
-      const match = shiftedPositions.find(node =>
-        node.person.name.toLowerCase().includes(query)
-      );
+      const match = shiftedPositions.find(node => personMatches(node.person, query));
       if (match) {
         focusChartPoint(
-          match.x + CHART_PADDING + CARD_WIDTH / 2,
+          match.x + CHART_PADDING + match.ownWidth / 2,
           match.y + CHART_PADDING + CARD_HEIGHT / 2,
           Math.max(zoom, 0.8)
         );

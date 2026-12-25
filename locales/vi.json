@@ -35,6 +35,7 @@
   "person": {
     "male": "Nam",
     "female": "Nữ",
+    "partner": "Vợ / Chồng",
     "born": "Sinh {date}",
     "died": "Mất {date}",
     "lifespan": "{birth} – {death}",
