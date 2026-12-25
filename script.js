@@ -10,9 +10,6 @@ const searchEl = document.querySelector('#search');
 const countEl = document.querySelector('#count');
 const messageEl = document.querySelector('#message');
 const viewportEl = document.querySelector('#tree');
-const zoomLevelEl = document.querySelector('#zoomLevel');
-const zoomInEl = document.querySelector('#zoomIn');
-const zoomOutEl = document.querySelector('#zoomOut');
 const fitEl = document.querySelector('#fitTree');
 const langSelectEl = document.querySelector('#langSelect');
 
@@ -347,9 +344,6 @@ function updateTransform() {
       ? (viewportEl.clientHeight - scaledHeight) / 2
       : clamp(offset.y, viewportEl.clientHeight - scaledHeight, 0);
   worldEl.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`;
-  zoomLevelEl.textContent = `${Math.round(zoom * 100)}%`;
-  zoomOutEl.disabled = zoom <= MIN_ZOOM + 0.001;
-  zoomInEl.disabled = zoom >= MAX_ZOOM - 0.001;
 }
 
 function clamp(value, min, max) {
@@ -679,8 +673,6 @@ viewportEl.addEventListener('dblclick', event => {
   if (!event.target.closest('.person')) fitChart();
 });
 
-zoomInEl.addEventListener('click', () => setZoom(zoom * 1.2));
-zoomOutEl.addEventListener('click', () => setZoom(zoom / 1.2));
 fitEl.addEventListener('click', fitChart);
 
 function collectPaths(person, path = '0') {
