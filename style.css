@@ -315,7 +315,7 @@ main {
 
 .connections path {
   fill: none;
-  stroke: #bfd2bf;
+  stroke: #5f8564;
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -628,7 +628,7 @@ footer {
 }
 
 .connections path.partner-link {
-  stroke: #d59aa8;
+  stroke: #b5546f;
   stroke-dasharray: 4 3;
 }
 
